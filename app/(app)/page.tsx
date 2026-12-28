@@ -25,16 +25,16 @@ export default async function TodayPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'short' })}</h1>
+      <h1 className="text-3xl font-bold">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'short' })}</h1>
       {checkInDue(measurements, today) && <CheckInBanner today={today} />}
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <section className="card space-y-2">
             <div className="flex items-baseline justify-between">
               <h2 className="text-sm font-medium text-muted">This week</h2>
-              <Link href="/body#goals" className="text-sm text-accent underline">Change goal</Link>
+              <Link href="/body#goals" className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-accent-ink underline">Change goal</Link>
             </div>
-            <p className="text-2xl font-bold">{count} of {goal} days</p>
+            <p className="font-display text-4xl font-bold tabular-nums">{count} of {goal} days</p>
             <div className="flex gap-1.5" aria-hidden="true">
               {Array.from({ length: goal }, (_, i) => (
                 <span key={i} className={`h-2 flex-1 rounded-full ${i < count ? 'bg-done' : 'bg-rest-bg'}`} />

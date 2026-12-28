@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import { clearDay, saveDay } from '@/app/(app)/actions';
+import { formatDate } from '@/lib/dates';
 import { MUSCLES, type Muscle } from '@/lib/muscles';
 import type { DayLog, DayStatus } from '@/lib/types';
-import Status from './Status';
+import Icon, { Spinner } from './Icon';
+import { useToast } from './Toast';
 import { useAction } from './useAction';
 
 interface Props {
@@ -12,23 +14,57 @@ interface Props {
   log?: DayLog;
   suggested?: Muscle[];
   onSaved?: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
-export default function DayEditor({ date, log, suggested = [], onSaved }: Props) {
+const signature = (log?: DayLog) => JSON.stringify([log?.status, log?.muscles, log?.cardio]);
+
+export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyChange }: Props) {
   const [muscles, setMuscles] = useState<Muscle[]>(log?.muscles ?? []);
   const [cardio, setCardio] = useState(log?.cardio ?? false);
-  const { pending, message, run } = useAction();
+  const [seen, setSeen] = useState(signature(log));
+  const [action, setAction] = useState<DayStatus | 'clear'>('workout');
+  const { pending, error, run, clearError } = useAction();
+  const toast = useToast();
 
-  const save = (status: DayStatus) => {
+  // The saved day changed underneath us (saved, cleared or undone): show what is stored.
+  if (seen !== signature(log)) {
+    setSeen(signature(log));
+    setMuscles(log?.muscles ?? []);
+    setCardio(log?.cardio ?? false);
+  }
+
+  const [hint, setHint] = useState(false);
+  const change = (nextMuscles: Muscle[], nextCardio: boolean) => {
+    setMuscles(nextMuscles);
+    setCardio(nextCardio);
+    setHint(false);
+    clearError();
+    const saved = log?.muscles ?? [];
+    onDirtyChange?.(
+      nextCardio !== (log?.cardio ?? false) ||
+        nextMuscles.length !== saved.length ||
+        nextMuscles.some((m) => !saved.includes(m)),
+    );
+  };
+
+  const commit = (status: DayStatus | 'clear') => {
+    if (status === 'workout' && !muscles.length && !cardio) return setHint(true);
+    setAction(status);
+    const previous = log;
+    const day = formatDate(date, { day: 'numeric', month: 'short' });
     const workout = status === 'workout';
-    if (!workout) {
-      setMuscles([]);
-      setCardio(false);
-    }
     run(
-      () => saveDay({ date, status, muscles: workout ? muscles : [], cardio: workout && cardio }),
-      'Saved ✓',
-      onSaved,
+      () =>
+        status === 'clear'
+          ? clearDay(date)
+          : saveDay({ date, status, muscles: workout ? muscles : [], cardio: workout && cardio }),
+      () => {
+        onDirtyChange?.(false);
+        const done = { workout: 'Workout saved', rest: 'Rest day saved', missed: 'Marked as skipped', clear: 'Cleared' };
+        toast(`${done[status]} · ${day}`, previous && (() => saveDay(previous)));
+        onSaved?.();
+      },
     );
   };
 
@@ -38,19 +74,21 @@ export default function DayEditor({ date, log, suggested = [], onSaved }: Props)
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-12 rounded-xl border px-2 font-medium ${selected ? 'border-accent bg-accent text-accent-text' : 'border-line hover:border-accent'}`}
+      className={`press flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-2 font-medium ${selected ? 'border-accent bg-accent text-accent-text' : 'border-control hover:border-accent'}`}
     >
-      {selected && <span aria-hidden="true">✓ </span>}
+      {selected && <Icon name="check" />}
       {label}
       {star && !selected && (
-        <span className="text-accent">
-          {' '}
-          <span aria-hidden="true">★</span>
+        <>
+          <Icon name="star" className="size-3.5 text-accent-ink" />
           <span className="sr-only">(suggested)</span>
-        </span>
+        </>
       )}
     </button>
   );
+
+  const busy = (status: DayStatus | 'clear') => pending && action === status && <Spinner />;
+  const hintId = `hint-${date}`;
 
   return (
     <div className="space-y-3">
@@ -59,44 +97,33 @@ export default function DayEditor({ date, log, suggested = [], onSaved }: Props)
           chip(
             m,
             muscles.includes(m),
-            () => setMuscles((s) => (s.includes(m) ? s.filter((x) => x !== m) : [...s, m])),
+            () => change(muscles.includes(m) ? muscles.filter((x) => x !== m) : [...muscles, m], cardio),
             suggested.includes(m),
           ),
         )}
-        {chip('Cardio', cardio, () => setCardio((c) => !c))}
+        {chip('Cardio', cardio, () => change(muscles, !cardio))}
       </div>
 
-      <button
-        type="button"
-        className="btn-primary w-full"
-        disabled={pending || (!muscles.length && !cardio)}
-        onClick={() => save('workout')}
-      >
-        {pending ? 'Saving…' : 'Save workout'}
+      <button type="button" className="btn-primary w-full" disabled={pending} aria-describedby={hintId} onClick={() => commit('workout')}>
+        {busy('workout')}
+        {pending && action === 'workout' ? 'Saving…' : 'Save workout'}
       </button>
+      <p id={hintId} role="alert" className="text-sm text-missed empty:hidden">
+        {hint ? 'Pick a muscle group or cardio first.' : error}
+      </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn flex-1" disabled={pending} onClick={() => save('rest')}>
-          Rest day
+        <button type="button" className="btn flex-1" disabled={pending} onClick={() => commit('rest')}>
+          {busy('rest')}Rest day
         </button>
-        <button type="button" className="btn flex-1" disabled={pending} onClick={() => save('missed')}>
-          Skipped
+        <button type="button" className="btn flex-1" disabled={pending} onClick={() => commit('missed')}>
+          {busy('missed')}Skipped
         </button>
         {log && (
-          <button
-            type="button"
-            className="btn flex-1"
-            disabled={pending}
-            onClick={() => {
-              setMuscles([]);
-              setCardio(false);
-              run(() => clearDay(date), 'Cleared', onSaved);
-            }}
-          >
-            Clear
+          <button type="button" className="btn flex-1 text-missed" disabled={pending} onClick={() => commit('clear')}>
+            {busy('clear')}Clear
           </button>
         )}
       </div>
-      <Status message={message} />
     </div>
   );
 }

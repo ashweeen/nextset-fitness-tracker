@@ -1,28 +1,41 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { dayState, monthSummary, totalAttended, trackingStart } from '@/lib/attendance';
-import { datesInMonth, formatDate, monthOf, shiftMonth, weekdayIndex } from '@/lib/dates';
+import { datesInMonth, formatDate, isValidDate, monthOf, shiftMonth, weekdayIndex } from '@/lib/dates';
 import type { DayLog } from '@/lib/types';
 import DayEditor from './DayEditor';
+import DaySheet from './DaySheet';
+import Icon from './Icon';
 
 const STATE = {
-  workout: { symbol: '✓', label: 'Workout', style: 'bg-done-bg text-done' },
-  rest: { symbol: '–', label: 'Rest', style: 'bg-rest-bg text-rest' },
-  missed: { symbol: '✕', label: 'Missed', style: 'bg-missed-bg text-missed' },
-};
+  workout: { icon: 'check', label: 'Workout', style: 'bg-done-bg text-done' },
+  rest: { icon: 'minus', label: 'Rest', style: 'bg-rest-bg text-rest' },
+  missed: { icon: 'cross', label: 'Missed', style: 'bg-missed-bg text-missed' },
+} as const;
 
 const names = (log: DayLog) => [...log.muscles, ...(log.cardio ? ['Cardio'] : [])];
 
-export default function CalendarView({ logs, today }: { logs: DayLog[]; today: string }) {
-  const [month, setMonth] = useState(monthOf(today));
-  const [selected, setSelected] = useState<string | null>(null);
+const DESKTOP = '(min-width: 1024px)';
+const useIsDesktop = () =>
+  useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(DESKTOP);
+      query.addEventListener('change', notify);
+      return () => query.removeEventListener('change', notify);
+    },
+    () => matchMedia(DESKTOP).matches,
+    () => false,
+  );
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelected(null);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+export default function CalendarView({ logs, today }: { logs: DayLog[]; today: string }) {
+  // The month lives in the address, so reload and Back keep your place.
+  const param = useSearchParams().get('month') ?? '';
+  const month = isValidDate(`${param}-01`) && param <= monthOf(today) ? param : monthOf(today);
+  const [selected, setSelected] = useState<string | null>(null);
+  const dirty = useRef(false);
+  const desktop = useIsDesktop();
 
   const byDate = new Map(logs.map((l) => [l.date, l]));
   const start = trackingStart(logs);
@@ -30,25 +43,43 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
   const { attended, missed } = monthSummary(month, logs, today);
   // The desktop side panel is always open, so it shows today until a day is picked.
   const shown = selected ?? today;
-  const shownLog = byDate.get(shown);
+  const title = formatDate(shown, { weekday: 'short', day: 'numeric', month: 'long' });
 
-  const go = (by: number) => {
-    setMonth(shiftMonth(month, by));
-    setSelected(null);
+  const select = (date: string | null) => {
+    if (dirty.current && !confirm('Discard your unsaved changes?')) return;
+    dirty.current = false;
+    setSelected(date);
   };
 
+  const go = (by: number) => {
+    if (dirty.current && !confirm('Discard your unsaved changes?')) return;
+    dirty.current = false;
+    setSelected(null);
+    window.history.replaceState(null, '', `?month=${shiftMonth(month, by)}`);
+  };
+
+  const editor = (
+    <DayEditor
+      key={shown}
+      date={shown}
+      log={byDate.get(shown)}
+      onDirtyChange={(value) => (dirty.current = value)}
+      onSaved={desktop ? undefined : () => setSelected(null)}
+    />
+  );
+
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="card space-y-3 !p-2 sm:!p-4">
-        <div className="flex items-center justify-between">
-          <button className="btn" onClick={() => go(-1)} aria-label="Previous month">‹</button>
-          <h1 className="text-xl font-bold">{formatDate(`${month}-01`, { month: 'long', year: 'numeric' })}</h1>
-          <button className="btn" onClick={() => go(1)} aria-label="Next month" disabled={month >= monthOf(today)}>›</button>
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="card -mx-2 space-y-3 !p-1 sm:mx-0 sm:!p-4">
+        <div className="flex items-center justify-between gap-2">
+          <button className="btn !px-3" onClick={() => go(-1)} aria-label="Previous month"><Icon name="left" className="size-5" /></button>
+          <h1 aria-live="polite" className="min-w-0 text-center text-2xl font-bold">{formatDate(`${month}-01`, { month: 'long', year: 'numeric' })}</h1>
+          <button className="btn !px-3" onClick={() => go(1)} aria-label="Next month" disabled={month >= monthOf(today)}><Icon name="right" className="size-5" /></button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted" aria-hidden="true">
+        <div className="grid grid-cols-7 gap-0.5 text-center sm:gap-1 text-sm text-muted" aria-hidden="true">
           {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => <span key={d}>{d}</span>)}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
           {Array.from({ length: weekdayIndex(dates[0]) }, (_, i) => <span key={i} />)}
           {dates.map((date) => {
             const log = byDate.get(date);
@@ -60,14 +91,15 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
               <button
                 key={date}
                 aria-label={label}
+                aria-current={date === today ? 'date' : undefined}
                 aria-pressed={selected === date}
                 disabled={date > today}
-                onClick={() => setSelected(date)}
-                className={`flex min-h-14 min-w-0 flex-col items-center rounded-lg p-1 text-sm md:min-h-24 ${info?.style ?? ''} ${date === today ? 'ring-2 ring-accent' : ''} ${selected === date ? 'outline-2 outline-text' : ''} disabled:opacity-35`}
+                onClick={() => select(date)}
+                className={`press flex min-h-14 min-w-0 flex-col items-center gap-0.5 rounded-lg p-1 tabular-nums md:min-h-24 ${info?.style ?? 'hover:bg-rest-bg'} ${date === today ? 'ring-2 ring-accent' : ''} ${selected === date ? 'outline-2 outline-text' : ''} disabled:opacity-40`}
               >
-                <span className="font-medium">{Number(date.slice(8))}</span>
-                <span aria-hidden="true">{info?.symbol}</span>
-                <span className="hidden w-full text-[11px] leading-tight md:block">
+                <span className="font-semibold">{Number(date.slice(8))}</span>
+                {info && <Icon name={info.icon} />}
+                <span className="hidden w-full text-xs leading-tight md:block">
                   {trained.slice(0, 3).map((n) => <span key={n} className="block truncate">{n}</span>)}
                   {trained.length > 3 && <span className="block">+{trained.length - 3}</span>}
                 </span>
@@ -75,31 +107,34 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
             );
           })}
         </div>
-        <p className="font-medium">Attended {attended} · Missed {missed}</p>
-        <p className="text-sm text-muted">All time: {totalAttended(logs)} days attended</p>
-        <p className="flex flex-wrap gap-3 text-sm text-muted">
+        <p className="px-2 font-medium tabular-nums sm:px-0">Attended {attended} · Missed {missed}</p>
+        <p className="px-2 text-sm text-muted sm:px-0">All time: {totalAttended(logs)} {totalAttended(logs) === 1 ? 'day' : 'days'} attended</p>
+        <ul className="flex flex-wrap gap-3 px-2 pb-1 text-sm text-muted sm:px-0 sm:pb-0">
           {Object.values(STATE).map((s) => (
-            <span key={s.label}><span className={`mr-1 inline-block w-5 rounded text-center ${s.style}`}>{s.symbol}</span>{s.label}</span>
+            <li key={s.label} className="flex items-center gap-1">
+              <span className={`flex size-5 items-center justify-center rounded ${s.style}`}><Icon name={s.icon} className="size-3" /></span>
+              {s.label}
+            </li>
           ))}
-        </p>
+        </ul>
       </section>
 
-      {/* One editor: bottom sheet on phones, dialog on tablets, side panel on desktops. */}
-      {selected && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSelected(null)} />}
-      <section
-        aria-label="Day details"
-        className={`card space-y-3 lg:sticky lg:top-6 ${
-          selected
-            ? 'fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-y-auto rounded-b-none md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[32rem] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl lg:sticky lg:inset-auto lg:top-6 lg:z-auto lg:w-auto lg:translate-x-0 lg:translate-y-0'
-            : 'hidden lg:block'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{formatDate(shown, { weekday: 'short', day: 'numeric', month: 'long' })}</h2>
-          {selected && <button className="btn lg:hidden" onClick={() => setSelected(null)}>Close</button>}
-        </div>
-        <DayEditor key={shown} date={shown} log={shownLog} />
-      </section>
+      {desktop ? (
+        <section aria-label="Day details" className="card sticky top-6 space-y-3">
+          <h2 className="text-xl font-semibold">{title}</h2>
+          {editor}
+        </section>
+      ) : (
+        selected && (
+          <DaySheet label={title} onClose={() => select(null)}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">{title}</h2>
+              <button className="btn" onClick={() => select(null)}>Close</button>
+            </div>
+            {editor}
+          </DaySheet>
+        )
+      )}
     </div>
   );
 }

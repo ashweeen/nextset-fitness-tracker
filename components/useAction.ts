@@ -3,23 +3,22 @@
 import { useState, useTransition } from 'react';
 import type { Result } from '@/app/(app)/actions';
 
-/** Runs a server action and tracks its state, keeping what was typed if it fails. */
+/** Runs a server action. Errors are returned for display next to the form; what was typed is kept. */
 export function useAction() {
   const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const run = (action: () => Promise<Result>, success = 'Saved ✓', then?: () => void) =>
+  const run = (action: () => Promise<Result>, onSuccess: () => void) =>
     startTransition(async () => {
-      setMessage(null);
+      setError(null);
       try {
         const result = await action();
-        setMessage(result.ok ? { ok: true, text: success } : { ok: false, text: result.error });
-        if (result.ok) then?.();
+        if (result.ok) onSuccess();
+        else setError(result.error);
       } catch {
-        setMessage({ ok: false, text: 'Not saved. Check your connection and try again.' });
+        setError('Not saved. Check your connection and try again.');
       }
     });
 
-  return { pending, message, run, reset: () => setMessage(null) };
+  return { pending, error, run, clearError: () => setError(null) };
 }
-

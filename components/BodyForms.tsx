@@ -1,76 +1,147 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { z } from 'zod';
 import { deleteMeasurement, saveMeasurement, saveSettings } from '@/app/(app)/actions';
 import { assessBmi } from '@/lib/bmi';
 import { formatDate } from '@/lib/dates';
 import type { Measurement, Settings } from '@/lib/types';
-import Status from './Status';
+import { measurementSchema, settingsSchema } from '@/lib/validation';
+import { Spinner } from './Icon';
+import { useToast } from './Toast';
 import { useAction } from './useAction';
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <label className="block space-y-1">
-    <span className="text-sm text-muted">{label}</span>
-    {children}
-  </label>
-);
+/**
+ * Checks fields with the same rules as the server. A field is flagged when you leave it or submit,
+ * then re-checked as you type.
+ */
+function useForm<T extends Record<string, string>>(schema: z.ZodType, initial: T) {
+  const [values, setValues] = useState(initial);
+  const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({});
+  const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+
+  const parsed = schema.safeParse(values);
+  const errorFor = (key: keyof T) =>
+    touched[key] ? parsed.error?.issues.find((i) => i.path[0] === key)?.message : undefined;
+
+  const field = (key: keyof T & string) => ({
+    id: `${id}-${key}`,
+    name: key,
+    value: values[key],
+    'aria-invalid': errorFor(key) ? true : undefined,
+    'aria-describedby': errorFor(key) ? `${id}-${key}-error` : undefined,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setValues((v) => ({ ...v, [key]: e.target.value })),
+    onBlur: () => values[key] && setTouched((t) => ({ ...t, [key]: true })),
+  });
+
+  const submit = (onValid: () => void) => (e: React.FormEvent) => {
+    e.preventDefault();
+    if (parsed.success) return onValid();
+    setTouched(Object.fromEntries(Object.keys(values).map((k) => [k, true])) as typeof touched);
+    const first = parsed.error.issues[0].path[0];
+    form.current?.querySelector<HTMLElement>(`[name="${String(first)}"]`)?.focus();
+  };
+
+  const reset = (next: T) => {
+    setValues(next);
+    setTouched({});
+  };
+
+  return { values, field, errorFor, submit, reset, form };
+}
+
+// Keeps focus in the field while the button is pressed. Otherwise the blur error appears first,
+// pushes the button down and swallows the tap.
+const keepFocus = (e: React.MouseEvent) => e.preventDefault();
+
+function Field({ label, control, error, hint }: { label: string; control: React.ReactElement<{ id?: string }>; error?: string; hint?: string }) {
+  const id = control.props.id;
+  return (
+    <div className="space-y-1">
+      <label htmlFor={id} className="block text-sm font-medium text-muted">{label}</label>
+      {control}
+      {hint && <p className="text-sm text-muted">{hint}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="text-sm text-missed">{error}</p>}
+    </div>
+  );
+}
+
+const day = (date: string) => formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function CheckInAndHistory({ measurements, today, bmiUpper }: { measurements: Measurement[]; today: string; bmiUpper: number }) {
-  const height = String(measurements[0]?.heightCm ?? '');
-  const blank = { date: today, heightCm: height, weightKg: '' };
-  const [form, setForm] = useState(blank);
-  const { pending, message, run, reset } = useAction();
-
-  const input = (key: keyof typeof form, props: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <input {...props} required className="field" value={form[key]} onChange={(e) => { reset(); setForm({ ...form, [key]: e.target.value }); }} />
-  );
+  const blank = { date: today, heightCm: String(measurements[0]?.heightCm ?? ''), weightKg: '' };
+  const { values, field, errorFor, submit, reset, form } = useForm(measurementSchema, blank);
+  const saving = useAction();
+  const removing = useAction();
+  const toast = useToast();
+  const number = { type: 'number', inputMode: 'decimal', step: '0.1', className: 'field', required: true } as const;
+  const replacing = measurements.find((m) => m.date === values.date);
 
   return (
     <>
-      <section id="check-in" className="card scroll-mt-4 space-y-3">
-        <h2 className="text-lg font-semibold">Check-in</h2>
+      <section id="check-in" className="card space-y-3">
+        <h2 className="text-xl font-semibold">Check-in</h2>
         <form
+          ref={form}
+          noValidate
           className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            run(() => saveMeasurement(form));
-          }}
+          onSubmit={submit(() =>
+            saving.run(
+              () => saveMeasurement(values),
+              () => {
+                toast(`Check-in saved · ${day(values.date)}`, replacing ? () => saveMeasurement(replacing) : () => deleteMeasurement(values.date));
+                reset({ ...values, date: today, weightKg: '' });
+              },
+            ),
+          )}
         >
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Height (cm)">{input('heightCm', { type: 'number', inputMode: 'decimal', step: '0.1', min: 100, max: 250 })}</Field>
-            <Field label="Weight (kg)">{input('weightKg', { type: 'number', inputMode: 'decimal', step: '0.1', min: 25, max: 300 })}</Field>
+          <div className="grid grid-cols-2 items-start gap-3">
+            <Field label="Height (cm)" error={errorFor('heightCm')} control={<input {...number} {...field('heightCm')} />} />
+            <Field label="Weight (kg)" error={errorFor('weightKg')} control={<input {...number} {...field('weightKg')} />} />
           </div>
-          <Field label="Date">{input('date', { type: 'date', max: today })}</Field>
-          <button className="btn-primary w-full" disabled={pending}>{pending ? 'Saving…' : 'Save check-in'}</button>
-          <Status message={message} />
+          <Field
+            label="Date"
+            error={errorFor('date')}
+            hint={replacing ? 'This replaces the entry already saved for this date.' : undefined}
+            control={<input type="date" max={today} required className="field" {...field('date')} />}
+          />
+          <button className="btn-primary w-full" disabled={saving.pending} onMouseDown={keepFocus}>
+            {saving.pending && <Spinner />}
+            {saving.pending ? 'Saving…' : 'Save check-in'}
+          </button>
+          {saving.error && <p role="alert" className="text-sm text-missed">{saving.error}</p>}
         </form>
       </section>
 
       {measurements.length > 0 && (
         <section className="card">
-          <h2 className="mb-2 text-lg font-semibold">History</h2>
+          <h2 className="mb-2 text-xl font-semibold">History</h2>
+          {removing.error && <p role="alert" className="text-sm text-missed">{removing.error}</p>}
           <ul className="divide-y divide-line">
             {measurements.map((m) => (
               <li key={m.date} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span>
-                  <span className="block font-medium">{formatDate(m.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span className="tabular-nums">
+                  <span className="block font-medium">{day(m.date)}</span>
                   <span className="text-sm text-muted">{m.weightKg} kg · BMI {assessBmi(m.heightCm, m.weightKg, bmiUpper).bmi.toFixed(1)}</span>
                 </span>
                 <span className="flex gap-2">
                   <button
                     className="btn"
+                    aria-label={`Edit ${day(m.date)}`}
                     onClick={() => {
-                      reset();
-                      setForm({ date: m.date, heightCm: String(m.heightCm), weightKg: String(m.weightKg) });
-                      document.getElementById('check-in')?.scrollIntoView({ behavior: 'smooth' });
+                      reset({ date: m.date, heightCm: String(m.heightCm), weightKg: String(m.weightKg) });
+                      form.current?.querySelector<HTMLElement>('[name="weightKg"]')?.focus();
                     }}
                   >
                     Edit
                   </button>
                   <button
-                    className="btn"
-                    disabled={pending}
-                    onClick={() => confirm(`Delete the entry for ${m.date}?`) && run(() => deleteMeasurement(m.date), 'Deleted')}
+                    className="btn text-missed"
+                    aria-label={`Delete ${day(m.date)}`}
+                    disabled={removing.pending}
+                    onClick={() => removing.run(() => deleteMeasurement(m.date), () => toast(`Deleted · ${day(m.date)}`, () => saveMeasurement(m)))}
                   >
                     Delete
                   </button>
@@ -85,43 +156,46 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
 }
 
 export function Goals({ settings }: { settings: Settings }) {
-  const [form, setForm] = useState({
+  const { values, field, errorFor, submit, form } = useForm(settingsSchema, {
     weeklyGoal: String(settings.weeklyGoal),
     targetWeightKg: String(settings.targetWeightKg ?? ''),
     bmiUpper: String(settings.bmiUpper),
   });
-  const { pending, message, run, reset } = useAction();
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    reset();
-    setForm({ ...form, [key]: e.target.value });
-  };
+  const { pending, error, run } = useAction();
+  const toast = useToast();
 
   return (
-    <section id="goals" className="card scroll-mt-4 space-y-3">
-      <h2 className="text-lg font-semibold">Goals</h2>
-      <form
-        className="space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          run(() => saveSettings(form));
-        }}
-      >
-        <Field label="Gym days per week">
-          <select className="field" value={form.weeklyGoal} onChange={set('weeklyGoal')}>
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n}>{n}</option>)}
-          </select>
-        </Field>
-        <Field label="Target weight (kg), leave empty for none">
-          <input type="number" inputMode="decimal" step="0.1" min={25} max={300} className="field" value={form.targetWeightKg} onChange={set('targetWeightKg')} />
-        </Field>
-        <Field label="Healthy BMI upper limit">
-          <select className="field" value={form.bmiUpper} onChange={set('bmiUpper')}>
-            <option value="25">25 (standard)</option>
-            <option value="23">23 (used by some Asian guidelines)</option>
-          </select>
-        </Field>
-        <button className="btn-primary w-full" disabled={pending}>{pending ? 'Saving…' : 'Save goals'}</button>
-        <Status message={message} />
+    <section id="goals" className="card space-y-3">
+      <h2 className="text-xl font-semibold">Goals</h2>
+      <form ref={form} noValidate className="space-y-3" onSubmit={submit(() => run(() => saveSettings(values), () => toast('Goals saved')))}>
+        <Field
+          label="Gym days per week"
+          control={
+            <select className="field" {...field('weeklyGoal')}>
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n}>{n}</option>)}
+            </select>
+          }
+        />
+        <Field
+          label="Target weight (kg)"
+          hint="Optional. Leave empty for no target."
+          error={errorFor('targetWeightKg')}
+          control={<input type="number" inputMode="decimal" step="0.1" className="field" {...field('targetWeightKg')} />}
+        />
+        <Field
+          label="Healthy BMI upper limit"
+          control={
+            <select className="field" {...field('bmiUpper')}>
+              <option value="25">25 (standard)</option>
+              <option value="23">23 (used by some Asian guidelines)</option>
+            </select>
+          }
+        />
+        <button className="btn w-full" disabled={pending} onMouseDown={keepFocus}>
+          {pending && <Spinner />}
+          {pending ? 'Saving…' : 'Save goals'}
+        </button>
+        {error && <p role="alert" className="text-sm text-missed">{error}</p>}
       </form>
     </section>
   );

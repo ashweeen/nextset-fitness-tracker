@@ -9,7 +9,7 @@ export default function SuggestionCard({ suggestion, today }: { suggestion: Sugg
       </h2>
       {picks.length ? (
         <>
-          <p className="text-2xl font-bold">{picks.map((p) => p.muscle).join(' + ')}</p>
+          <p className="font-display text-3xl font-bold">{picks.map((p) => p.muscle).join(' + ')}</p>
           <ul className="mt-1 text-sm text-muted">
             {picks.map((p) => (
               <li key={p.muscle}>
@@ -19,7 +19,7 @@ export default function SuggestionCard({ suggestion, today }: { suggestion: Sugg
           </ul>
         </>
       ) : (
-        <p className="text-2xl font-bold">Recovery day. Rest up.</p>
+        <p className="font-display text-3xl font-bold">Recovery day. Rest up.</p>
       )}
     </section>
   );

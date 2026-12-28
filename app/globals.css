@@ -1,48 +1,57 @@
 @import "tailwindcss";
 
-/* Colours follow the device's light or dark setting. */
+/*
+ * Fitness palette: energy orange with success green. Follows the device's light or dark setting.
+ * Text colours are at least 4.5:1 and control borders 3:1 against their backgrounds.
+ */
 :root {
-  --bg: #f4f5f7;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --line: #d9dce2;
-  --text: #15181e;
-  --muted: #5b6270;
-  --accent: #3b50d9;
+  --line: #e2e8f0;
+  --control: #7c8798;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #c2410c;
+  --accent-ink: #c2410c;
   --accent-text: #ffffff;
-  --done: #146c3a;
-  --done-bg: #d7f1e1;
-  --rest: #4f5664;
-  --rest-bg: #e6e8ec;
-  --missed: #b02a2a;
-  --missed-bg: #fbe0e0;
+  --done: #166534;
+  --done-bg: #dcfce7;
+  --rest: #475569;
+  --rest-bg: #e2e8f0;
+  --missed: #b91c1c;
+  --missed-bg: #fee2e2;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1115;
-    --surface: #191c22;
-    --line: #313641;
-    --text: #eef0f4;
-    --muted: #a4abb8;
-    --accent: #8c9bff;
-    --accent-text: #0f1115;
-    --done: #7fe0a6;
-    --done-bg: #153826;
-    --rest: #b9c0cc;
-    --rest-bg: #272b33;
-    --missed: #ff9d9d;
-    --missed-bg: #43201f;
+    --bg: #1f2937;
+    --surface: #313742;
+    --line: #4b5563;
+    --control: #8b95a5;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #f97316;
+    --accent-ink: #fdba74;
+    --accent-text: #0f172a;
+    --done: #86efac;
+    --done-bg: #14432a;
+    --rest: #cbd5e1;
+    --rest-bg: #434c5b;
+    --missed: #fecaca;
+    --missed-bg: #5b2a2c;
+    color-scheme: dark;
   }
-  :root { color-scheme: dark; }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-line: var(--line);
+  --color-control: var(--control);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-done: var(--done);
   --color-done-bg: var(--done-bg);
@@ -50,6 +59,32 @@
   --color-rest-bg: var(--rest-bg);
   --color-missed: var(--missed);
   --color-missed-bg: var(--missed-bg);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, sans-serif;
+}
+
+html {
+  /* Keeps focused controls clear of the phone tab bar. */
+  scroll-padding-block: 1rem 6rem;
+  touch-action: manipulation;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+dialog.sheet::backdrop { background: rgb(0 0 0 / 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -64,9 +99,13 @@ body {
 
 button:not(:disabled), select, summary { cursor: pointer; }
 
+@utility press {
+  @apply transition-[background-color,border-color,filter] duration-150 active:brightness-90;
+}
+
 @layer components {
   .card { @apply rounded-2xl border border-line bg-surface p-4 md:p-5; }
-  .field { @apply min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base; }
-  .btn { @apply inline-flex min-h-11 whitespace-nowrap items-center justify-center rounded-xl border border-line px-4 font-medium hover:border-accent disabled:opacity-50; }
-  .btn-primary { @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-text hover:opacity-90 disabled:opacity-40; }
+  .field { @apply min-h-11 w-full min-w-0 rounded-xl border border-control bg-bg px-3 text-base aria-invalid:border-missed; }
+  .btn { @apply press inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-control px-4 font-medium hover:border-accent disabled:opacity-50; }
+  .btn-primary { @apply press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 font-semibold text-accent-text hover:brightness-110 disabled:opacity-50; }
 }

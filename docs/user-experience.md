@@ -58,7 +58,7 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 ```
 
 - Muscles are large toggle chips. Suggested ones carry a ★ but are **not** pre-selected, so nothing is logged by accident.
-- **Save workout** stays disabled until something is selected.
+- **Save workout** is always tappable. With nothing selected it says what to pick.
 - After saving, the screen shows a summary with **Edit**, and the suggestion switches to tomorrow.
 
 ### Calendar
@@ -76,7 +76,7 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 
 - Each state has a colour **and** a symbol: green ✓ workout, grey – rest, soft red ✕ missed.
 - Today has an outline. Future days and days before tracking began are faded and blank.
-- Tapping a past day opens a bottom sheet with the same chips as Today, plus **Save**, **Rest**, **Skipped** and **Clear**.
+- Tapping a day opens a bottom sheet with the same chips as Today, plus **Save**, **Rest**, **Skipped** and **Clear**. Closing it with unsaved picks asks first.
 
 ### Insights
 
@@ -128,20 +128,35 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 | No measurement yet | The form, with the reminder banner on Today |
 | Loading | Skeleton blocks, not a blank screen |
 | Saving | Button shows a spinner and can't be double-tapped |
-| Saved | Brief "Saved ✓" message |
+| Saved | A short message at the bottom. It offers **Undo** when something was replaced or removed |
 | Save failed | "Not saved. Retry", keeping the selection |
 | All muscles recently trained | "Recovery day. Rest up." |
 
 ## 7. Visual style
 
-- Light and dark themes that follow the phone's setting; dark is designed first, for the gym.
-- One accent colour, plus the three calendar state colours.
-- System font, large numbers for BMI and weekly progress.
+Based on the fitness palette and type pairing from the UI/UX Pro Max skill.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Accent | `#C2410C` | `#F97316` | Main action, selection |
+| Done | `#166534` | `#86EFAC` | Workout days, goal progress |
+| Missed | `#B91C1C` | `#FECACA` | Missed days, errors, destructive actions |
+| Background | `#F8FAFC` | `#1F2937` | Page |
+| Surface | `#FFFFFF` | `#313742` | Cards, sheets |
+
+- **Fonts:** Barlow Condensed for headings and large numbers, Barlow for everything else. Both are served by the app itself.
+- Light and dark themes follow the device setting.
+- SVG icons only, no emoji or text symbols.
+- One main (filled) button per screen.
 - Rounded cards with generous spacing.
+- Short colour transitions only, switched off when the device asks for reduced motion.
 
 ## 8. Accessibility
 
-- Colour is never the only signal.
-- Text contrast of at least 4.5:1.
-- Chips and calendar days have clear labels for screen readers, such as "3 December, missed".
-- Selected chips show a tick as well as a fill.
+- Colour is never the only signal; calendar states also have an icon.
+- Text contrast of at least 4.5:1 and control borders 3:1, checked by `tests/contrast.test.ts`.
+- Touch targets of at least 44 px.
+- The day sheet keeps keyboard focus inside and returns it on close.
+- Form errors appear under their field and the first one is focused.
+- Works with 200% text size without sideways scrolling.
+- A "Skip to content" link, and labels such as "3 December, missed" for screen readers.

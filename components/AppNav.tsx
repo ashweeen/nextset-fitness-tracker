@@ -16,9 +16,9 @@ export default function AppNav({ checkInDue }: { checkInDue: boolean }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-20 md:border-t-0 md:border-r lg:w-52"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] md:inset-y-0 md:right-auto md:w-[calc(5rem+env(safe-area-inset-left))] md:border-t-0 md:border-r lg:w-52"
     >
-      <p className="hidden px-6 py-5 text-xl font-bold lg:block">NextSet</p>
+      <p className="hidden px-6 py-5 font-display text-2xl font-bold lg:block">NextSet</p>
       <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-1 md:p-2">
         {LINKS.map(({ href, label, icon }) => {
           const active = path === href;
@@ -27,7 +27,7 @@ export default function AppNav({ checkInDue }: { checkInDue: boolean }) {
               <Link
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm ${active ? 'text-accent md:bg-bg' : 'text-muted hover:text-text'}`}
+                className={`press flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm ${active ? 'text-accent-ink bg-bg font-semibold' : 'text-muted hover:text-text'}`}
               >
                 <span className="relative">
                   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

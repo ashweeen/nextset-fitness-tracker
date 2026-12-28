@@ -16,14 +16,14 @@ export default async function BodyPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Body</h1>
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <h1 className="text-3xl font-bold">Body</h1>
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <div className="space-y-4">
           <section className="card space-y-2">
             {last && result ? (
               <>
-                <p className="flex items-baseline justify-between">
-                  <span className="text-4xl font-bold">BMI {result.bmi.toFixed(1)}</span>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-display text-5xl font-bold tabular-nums">BMI {result.bmi.toFixed(1)}</span>
                   <span className="font-semibold">{result.category}</span>
                 </p>
                 <div className="relative h-3 rounded-full bg-missed-bg" aria-hidden="true">
@@ -51,9 +51,9 @@ export default async function BodyPage() {
             )}
           </section>
           <Goals settings={settings} />
-          <section className="card flex gap-2">
-            <a href="/api/export" download className="btn flex-1">Export data</a>
-            <form action={logout} className="flex-1">
+          <section className="card space-y-4">
+            <a href="/api/export" download className="btn w-full">Export data</a>
+            <form action={logout} className="border-t border-line pt-4">
               <button className="btn w-full">Log out</button>
             </form>
           </section>
