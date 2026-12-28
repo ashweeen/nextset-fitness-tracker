@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "nextset",
+  "name": "NextSet",
+  "category": "Health & Fitness",
+  "description": "A calm, athletic system for a personal workout tracker: slate neutrals, one energy-orange accent, condensed numerals.",
+  "source": { "type": "local", "origin": "Written for this app, in the Open Design package format" },
+  "files": { "design": "DESIGN.md", "tokens": "tokens.css", "components": "components.html" }
+}

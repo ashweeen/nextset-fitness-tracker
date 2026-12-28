@@ -27,7 +27,7 @@ export default function DaySheet({ label, onClose, children }: { label: string; 
         onClose();
       }}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl border border-line bg-surface text-text md:inset-0 md:m-auto md:h-fit md:w-[32rem] md:rounded-2xl"
+      className="sheet fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-lg bg-surface text-fg shadow-raised md:inset-0 md:m-auto md:h-fit md:w-[32rem] md:rounded-lg"
     >
       <div className="space-y-3 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:p-5">{children}</div>
     </dialog>

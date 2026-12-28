@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <TimeZone />
       <AppNav checkInDue={checkInDue(measurements, today)} />
       <div className="pb-[calc(6rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-8 md:pl-[calc(5rem+env(safe-area-inset-left))] lg:pl-52">
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl space-y-4 p-4 md:p-6">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-content space-y-4 p-4 md:p-6">{children}</main>
       </div>
     </ToastProvider>
   );

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextSet components</title>
+<style>
+/*
+ * NextSet design tokens: the single source of truth for every colour, size and duration.
+ * The app imports this file (app/globals.css). Follows the Open Design token contract.
+ * Sizes are in rem so they grow with the device's text-size setting.
+ */
+:root {
+  /* Surfaces */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-warm: #eef2f7;
+
+  /* Text */
+  --fg: #0f172a;
+  --fg-2: #334155;
+  --muted: #475569;
+  --meta: var(--muted);
+
+  /* Lines */
+  --border: #e2e8f0;
+  --border-soft: #eef2f7;
+  --control: #7c8798;
+
+  /* Accent: the logo and the one main action on a screen */
+  --accent: #c2410c;
+  --accent-on: #ffffff;
+  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
+  --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+  /* State */
+  --success: #166534;
+  --success-bg: #dcfce7;
+  --warn: #92400e;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+
+  /* Type */
+  --font-display: var(--font-barlow-condensed, "Barlow Condensed"), var(--font-barlow, "Barlow"), sans-serif;
+  --font-body: var(--font-barlow, "Barlow"), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --leading-body: 1.5;
+  --leading-tight: 1.15;
+  --tracking-display: -0.01em;
+  --tracking-label: 0.02em;
+  --tracking-caps: 0.08em;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 32px;
+  --section-y-tablet: 24px;
+  --section-y-phone: 16px;
+
+  /* Shape and depth */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 8px 24px color-mix(in oklab, #000000, transparent 80%);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --container-max: 72rem;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1f2937;
+    --surface: #313742;
+    --surface-warm: #434c5b;
+    --fg: #f1f5f9;
+    --fg-2: #e2e8f0;
+    --muted: #cbd5e1;
+    --border: #4b5563;
+    --border-soft: #3f4754;
+    --control: #8b95a5;
+    --accent: #f97316;
+    --accent-on: #0f172a;
+    --accent-hover: color-mix(in oklab, var(--accent), white 8%);
+    --accent-active: color-mix(in oklab, var(--accent), white 14%);
+    --success: #86efac;
+    --success-bg: #14432a;
+    --warn: #fcd34d;
+    --danger: #fecaca;
+    --danger-bg: #5b2a2c;
+  }
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--text-base)/var(--leading-body) var(--font-body);padding:var(--section-y-phone) var(--container-gutter-phone)}
+main{max-width:40rem;margin:auto;display:grid;gap:var(--space-4)}
+h1,h2{font-family:var(--font-display);font-weight:600;line-height:var(--leading-tight);letter-spacing:var(--tracking-display);margin:0}
+h1{font-size:var(--text-3xl)}h2{font-size:var(--text-xl)}
+p{margin:0;max-width:65ch}
+.card{background:var(--surface);box-shadow:var(--elev-ring);border-radius:var(--radius-lg);padding:var(--space-4);display:grid;gap:var(--space-3)}
+.eyebrow{font-size:var(--text-sm);font-weight:600;text-transform:uppercase;letter-spacing:var(--tracking-caps);color:var(--muted)}
+.stat{font-family:var(--font-display);font-size:var(--text-3xl);font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+button,input{font:inherit;min-height:44px;border-radius:var(--radius-md);border:1px solid var(--control);background:transparent;color:inherit;padding:0 var(--space-4);transition:background-color var(--motion-fast) var(--ease-standard)}
+button{font-weight:500;letter-spacing:var(--tracking-label);cursor:pointer}
+button:hover{background:var(--surface-warm)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-on);font-weight:600}
+.primary:hover{background:var(--accent-hover)}
+.danger{color:var(--danger)}
+.chip[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+label{font-size:var(--text-sm);font-weight:500;color:var(--muted);display:grid;gap:var(--space-1)}
+input{background:var(--bg);font-size:var(--text-base)}
+input[aria-invalid=true]{border-color:var(--danger)}
+.error{font-size:var(--text-sm);font-weight:500;color:var(--danger)}
+.set-bar{display:flex;gap:6px}.set-bar span{flex:1;height:8px;border-radius:var(--radius-pill);background:var(--surface-warm)}.set-bar span[data-done]{background:var(--success)}
+.state{display:inline-block;padding:var(--space-1) var(--space-3);border-radius:var(--radius-sm)}
+.done{background:var(--success-bg);color:var(--success)}.rest{background:var(--surface-warm);color:var(--fg-2)}.missed{background:var(--danger-bg);color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+  <h1>NextSet components</h1>
+  <section class="card" data-od-id="week">
+    <p class="eyebrow">This week</p>
+    <p class="stat">3 of 4 days</p>
+    <div class="set-bar" role="img" aria-label="3 of 4 days done"><span data-done></span><span data-done></span><span data-done></span><span></span></div>
+  </section>
+  <section class="card" data-od-id="actions">
+    <h2>Buttons and chips</h2>
+    <div class="row"><button class="primary">Save workout</button><button>Rest day</button><button class="danger">Clear</button><button disabled>Disabled</button></div>
+    <div class="row"><button class="chip" aria-pressed="true">Chest (selected)</button><button class="chip" aria-pressed="false">Back</button></div>
+  </section>
+  <section class="card" data-od-id="fields">
+    <h2>Fields</h2>
+    <label>Height (cm)<input value="175"></label>
+    <label>Weight (kg)<input value="5" aria-invalid="true" aria-describedby="weight-error"></label>
+    <p class="error" id="weight-error">Weight must be 25 to 300 kg</p>
+  </section>
+  <section class="card" data-od-id="states">
+    <h2>Day states</h2>
+    <div class="row"><span class="state done">Workout</span><span class="state rest">Rest</span><span class="state missed">Missed</span></div>
+  </section>
+  <section class="card" data-od-id="empty">
+    <h2>Nothing to compare yet</h2>
+    <p>No workouts in this range. Log one and your muscle balance shows up here.</p>
+    <div class="row"><button>Log a workout</button></div>
+  </section>
+</main>
+</body>
+</html>

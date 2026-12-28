@@ -9,10 +9,10 @@ export default function CheckInBanner({ today }: { today: string }) {
   useEffect(() => setShow(localStorage.getItem('checkInLater') !== today), [today]);
   if (!show) return null;
   return (
-    <aside className="card flex flex-wrap items-center justify-between gap-3 border-accent">
+    <aside aria-label="Monthly check-in" className="card flex flex-wrap items-center justify-between gap-3">
       <p className="font-medium">Time for your monthly check-in</p>
       <div className="flex gap-2">
-        <Link href="/body#check-in" className="btn border-accent text-accent-ink">Update now</Link>
+        <Link href="/body#check-in" className="btn">Update now</Link>
         <button
           className="btn"
           onClick={() => {

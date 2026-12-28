@@ -52,7 +52,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
         {toast && (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-center gap-3 rounded-xl border border-control bg-surface py-2 pl-4 pr-2 font-medium shadow-lg"
+            className="pointer-events-auto flex items-center gap-3 rounded-md border border-control bg-surface py-2 pl-4 pr-2 font-medium shadow-raised"
             onMouseEnter={() => setHeld(true)}
             onMouseLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
@@ -60,7 +60,7 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
           >
             <span>{toast.text}</span>
             {toast.undo && (
-              <button className="btn text-accent-ink" disabled={pending} onClick={() => undo(toast.undo!)}>
+              <button className="btn" disabled={pending} onClick={() => undo(toast.undo!)}>
                 {pending ? 'Undoing…' : 'Undo'}
               </button>
             )}

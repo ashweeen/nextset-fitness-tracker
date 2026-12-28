@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // Guards the WCAG contrast of the theme colours in both light and dark mode.
-const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../design-systems/nextset/tokens.css', import.meta.url), 'utf8');
 const [light, dark] = [...css.matchAll(/:root \{([^}]*)\}/g)].map((block) =>
   Object.fromEntries([...block[1].matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]])),
 );
@@ -20,15 +20,18 @@ const ratio = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const TEXT = [
-  ['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'],
-  ['accent-ink', 'bg'], ['accent-ink', 'surface'], ['accent-text', 'accent'],
-  ['done', 'done-bg'], ['done', 'surface'], ['rest', 'rest-bg'],
-  ['missed', 'missed-bg'], ['missed', 'surface'],
-];
-const NON_TEXT = [['control', 'bg'], ['control', 'surface'], ['accent', 'surface']];
+// The dark block only overrides what changes, so it is layered on the light one.
+const themes = [['light', light], ['dark', { ...light, ...dark }]] as const;
 
-describe.each([['light', light], ['dark', dark]])('%s theme', (_, theme) => {
+const TEXT = [
+  ['fg', 'bg'], ['fg', 'surface'], ['fg', 'surface-warm'], ['fg-2', 'surface-warm'], ['bg', 'fg'],
+  ['muted', 'bg'], ['muted', 'surface'], ['accent-on', 'accent'],
+  ['success', 'success-bg'], ['success', 'surface'], ['warn', 'surface'],
+  ['danger', 'danger-bg'], ['danger', 'surface'],
+];
+const NON_TEXT = [['control', 'bg'], ['control', 'surface'], ['accent', 'surface'], ['fg-2', 'surface-warm']];
+
+describe.each(themes)('%s theme', (_, theme) => {
   it.each(TEXT)('text %s on %s is at least 4.5:1', (fg, bg) => {
     expect(ratio(theme[fg], theme[bg])).toBeGreaterThanOrEqual(4.5);
   });

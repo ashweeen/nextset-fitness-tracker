@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/dates';
 import { MUSCLES, type Muscle } from '@/lib/muscles';
 import type { DayLog, DayStatus } from '@/lib/types';
 import Icon, { Spinner } from './Icon';
+import SlowNotice from './SlowNotice';
 import { useToast } from './Toast';
 import { useAction } from './useAction';
 
@@ -74,13 +75,13 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`press flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-2 font-medium ${selected ? 'border-accent bg-accent text-accent-text' : 'border-control hover:border-accent'}`}
+      className="chip"
     >
       {selected && <Icon name="check" />}
       {label}
       {star && !selected && (
         <>
-          <Icon name="star" className="size-3.5 text-accent-ink" />
+          <Icon name="star" className="size-3.5 text-muted" />
           <span className="sr-only">(suggested)</span>
         </>
       )}
@@ -108,9 +109,10 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
         {busy('workout')}
         {pending && action === 'workout' ? 'Saving…' : 'Save workout'}
       </button>
-      <p id={hintId} role="alert" className="text-sm text-missed empty:hidden">
+      <p id={hintId} role="alert" className="error-text empty:hidden">
         {hint ? 'Pick a muscle group or cardio first.' : error}
       </p>
+      <SlowNotice active={pending} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn flex-1" disabled={pending} onClick={() => commit('rest')}>
           {busy('rest')}Rest day
@@ -119,7 +121,7 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
           {busy('missed')}Skipped
         </button>
         {log && (
-          <button type="button" className="btn flex-1 text-missed" disabled={pending} onClick={() => commit('clear')}>
+          <button type="button" className="btn btn-danger flex-1" disabled={pending} onClick={() => commit('clear')}>
             {busy('clear')}Clear
           </button>
         )}

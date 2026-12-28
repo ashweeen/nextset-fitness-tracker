@@ -5,6 +5,7 @@ A personal workout tracker: attendance calendar, muscle balance, next-workout su
 - [Requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
 - [UI and UX](docs/user-experience.md)
+- [Design system](design-systems/nextset/DESIGN.md)
 
 ## Run it locally
 

@@ -134,22 +134,9 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 
 ## 7. Visual style
 
-Based on the fitness palette and type pairing from the UI/UX Pro Max skill.
+The NextSet design system is the reference: [DESIGN.md](../design-systems/nextset/DESIGN.md) for the rules, [tokens.css](../design-systems/nextset/tokens.css) for every value, and [components.html](../design-systems/nextset/components.html) for a preview. It uses the Open Design package format.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| Accent | `#C2410C` | `#F97316` | Main action, selection |
-| Done | `#166534` | `#86EFAC` | Workout days, goal progress |
-| Missed | `#B91C1C` | `#FECACA` | Missed days, errors, destructive actions |
-| Background | `#F8FAFC` | `#1F2937` | Page |
-| Surface | `#FFFFFF` | `#313742` | Cards, sheets |
-
-- **Fonts:** Barlow Condensed for headings and large numbers, Barlow for everything else. Both are served by the app itself.
-- Light and dark themes follow the device setting.
-- SVG icons only, no emoji or text symbols.
-- One main (filled) button per screen.
-- Rounded cards with generous spacing.
-- Short colour transitions only, switched off when the device asks for reduced motion.
+`tests/design-system.test.ts` fails if a page or component steps outside it.
 
 ## 8. Accessibility
 

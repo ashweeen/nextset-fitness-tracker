@@ -19,5 +19,5 @@ export default function Icon({ name, className = 'size-4' }: { name: keyof typeo
 }
 
 export const Spinner = () => (
-  <span aria-hidden="true" className="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+  <span aria-hidden="true" className="inline-block size-4 animate-spin rounded-pill border-2 border-current border-r-transparent motion-reduce:animate-none" />
 );

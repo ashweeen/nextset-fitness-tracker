@@ -8,7 +8,9 @@ import { formatDate } from '@/lib/dates';
 import type { Measurement, Settings } from '@/lib/types';
 import { measurementSchema, settingsSchema } from '@/lib/validation';
 import { Spinner } from './Icon';
+import SlowNotice from './SlowNotice';
 import { useToast } from './Toast';
+import { EmptyState } from './ui';
 import { useAction } from './useAction';
 
 /**
@@ -60,10 +62,10 @@ function Field({ label, control, error, hint }: { label: string; control: React.
   const id = control.props.id;
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="label">{label}</label>
       {control}
-      {hint && <p className="text-sm text-muted">{hint}</p>}
-      {error && <p id={`${id}-error`} role="alert" className="text-sm text-missed">{error}</p>}
+      {hint && <p className="hint">{hint}</p>}
+      {error && <p id={`${id}-error`} role="alert" className="error-text">{error}</p>}
     </div>
   );
 }
@@ -81,8 +83,8 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
 
   return (
     <>
-      <section id="check-in" className="card space-y-3">
-        <h2 className="text-xl font-semibold">Check-in</h2>
+      <section data-od-id="check-in" id="check-in" className="card space-y-3">
+        <h2 className="card-title">Check-in</h2>
         <form
           ref={form}
           noValidate
@@ -111,20 +113,25 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
             {saving.pending && <Spinner />}
             {saving.pending ? 'Saving…' : 'Save check-in'}
           </button>
-          {saving.error && <p role="alert" className="text-sm text-missed">{saving.error}</p>}
+          <SlowNotice active={saving.pending} />
+          {saving.error && <p role="alert" className="error-text">{saving.error}</p>}
         </form>
       </section>
 
-      {measurements.length > 0 && (
-        <section className="card">
-          <h2 className="mb-2 text-xl font-semibold">History</h2>
-          {removing.error && <p role="alert" className="text-sm text-missed">{removing.error}</p>}
+      {measurements.length === 0 ? (
+        <section data-od-id="history-empty" className="card">
+          <EmptyState title="No history yet">Each check-in you save is listed here, so you can see how your weight changes.</EmptyState>
+        </section>
+      ) : (
+        <section data-od-id="history" className="card">
+          <h2 className="card-title mb-2">History</h2>
+          {removing.error && <p role="alert" className="error-text">{removing.error}</p>}
           <ul className="divide-y divide-line">
             {measurements.map((m) => (
               <li key={m.date} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="tabular-nums">
                   <span className="block font-medium">{day(m.date)}</span>
-                  <span className="text-sm text-muted">{m.weightKg} kg · BMI {assessBmi(m.heightCm, m.weightKg, bmiUpper).bmi.toFixed(1)}</span>
+                  <span className="hint">{m.weightKg} kg · BMI {assessBmi(m.heightCm, m.weightKg, bmiUpper).bmi.toFixed(1)}</span>
                 </span>
                 <span className="flex gap-2">
                   <button
@@ -138,7 +145,7 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
                     Edit
                   </button>
                   <button
-                    className="btn text-missed"
+                    className="btn btn-danger"
                     aria-label={`Delete ${day(m.date)}`}
                     disabled={removing.pending}
                     onClick={() => removing.run(() => deleteMeasurement(m.date), () => toast(`Deleted · ${day(m.date)}`, () => saveMeasurement(m)))}
@@ -165,8 +172,8 @@ export function Goals({ settings }: { settings: Settings }) {
   const toast = useToast();
 
   return (
-    <section id="goals" className="card space-y-3">
-      <h2 className="text-xl font-semibold">Goals</h2>
+    <section data-od-id="goals" id="goals" className="card space-y-3">
+      <h2 className="card-title">Goals</h2>
       <form ref={form} noValidate className="space-y-3" onSubmit={submit(() => run(() => saveSettings(values), () => toast('Goals saved')))}>
         <Field
           label="Gym days per week"
@@ -195,7 +202,8 @@ export function Goals({ settings }: { settings: Settings }) {
           {pending && <Spinner />}
           {pending ? 'Saving…' : 'Save goals'}
         </button>
-        {error && <p role="alert" className="text-sm text-missed">{error}</p>}
+        <SlowNotice active={pending} />
+        {error && <p role="alert" className="error-text">{error}</p>}
       </form>
     </section>
   );

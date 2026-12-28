@@ -1,0 +1,111 @@
+/*
+ * NextSet design tokens: the single source of truth for every colour, size and duration.
+ * The app imports this file (app/globals.css). Follows the Open Design token contract.
+ * Sizes are in rem so they grow with the device's text-size setting.
+ */
+:root {
+  /* Surfaces */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-warm: #eef2f7;
+
+  /* Text */
+  --fg: #0f172a;
+  --fg-2: #334155;
+  --muted: #475569;
+  --meta: var(--muted);
+
+  /* Lines */
+  --border: #e2e8f0;
+  --border-soft: #eef2f7;
+  --control: #7c8798;
+
+  /* Accent: the logo and the one main action on a screen */
+  --accent: #c2410c;
+  --accent-on: #ffffff;
+  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
+  --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+  /* State */
+  --success: #166534;
+  --success-bg: #dcfce7;
+  --warn: #92400e;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+
+  /* Type */
+  --font-display: var(--font-barlow-condensed, "Barlow Condensed"), var(--font-barlow, "Barlow"), sans-serif;
+  --font-body: var(--font-barlow, "Barlow"), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --leading-body: 1.5;
+  --leading-tight: 1.15;
+  --tracking-display: -0.01em;
+  --tracking-label: 0.02em;
+  --tracking-caps: 0.08em;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 32px;
+  --section-y-tablet: 24px;
+  --section-y-phone: 16px;
+
+  /* Shape and depth */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 8px 24px color-mix(in oklab, #000000, transparent 80%);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --container-max: 72rem;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1f2937;
+    --surface: #313742;
+    --surface-warm: #434c5b;
+    --fg: #f1f5f9;
+    --fg-2: #e2e8f0;
+    --muted: #cbd5e1;
+    --border: #4b5563;
+    --border-soft: #3f4754;
+    --control: #8b95a5;
+    --accent: #f97316;
+    --accent-on: #0f172a;
+    --accent-hover: color-mix(in oklab, var(--accent), white 8%);
+    --accent-active: color-mix(in oklab, var(--accent), white 14%);
+    --success: #86efac;
+    --success-bg: #14432a;
+    --warn: #fcd34d;
+    --danger: #fecaca;
+    --danger-bg: #5b2a2c;
+  }
+}

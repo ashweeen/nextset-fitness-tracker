@@ -106,6 +106,7 @@ lib/
   data.ts
   validation.ts
 db/schema.sql
+design-systems/nextset/     # design tokens and rules; the app imports tokens.css
 proxy.ts
 ```
 
