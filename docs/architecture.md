@@ -92,7 +92,7 @@ app/
     actions.ts            # server actions
   api/export/route.ts     # JSON backup
   manifest.ts             # home screen install
-components/               # AppNav, MuscleChips, CalendarGrid, DayEditor, ...
+components/               # AppNav, DayEditor, CalendarView, InsightsView, BodyForms, ...
 lib/
   muscles.ts              # the muscle group list
   dates.ts
@@ -163,7 +163,7 @@ Each phase ends with a deploy, so the app is usable from phase 2.
 
 ## 9. Deployment
 
-1. Push to a private GitHub repo.
+1. Push to the GitHub repo (`ashweeen/nextset-fitness-tracker`). Secrets stay in environment variables, never in Git.
 2. Import it into Vercel.
 3. Add Neon from the Vercel Marketplace, which sets `DATABASE_URL`.
 4. Set `APP_PASSPHRASE` and `SESSION_SECRET`.

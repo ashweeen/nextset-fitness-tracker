@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Colours follow the device's light or dark setting. */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --line: #d9dce2;
+  --text: #15181e;
+  --muted: #5b6270;
+  --accent: #3b50d9;
+  --accent-text: #ffffff;
+  --done: #146c3a;
+  --done-bg: #d7f1e1;
+  --rest: #4f5664;
+  --rest-bg: #e6e8ec;
+  --missed: #b02a2a;
+  --missed-bg: #fbe0e0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --surface: #191c22;
+    --line: #313641;
+    --text: #eef0f4;
+    --muted: #a4abb8;
+    --accent: #8c9bff;
+    --accent-text: #0f1115;
+    --done: #7fe0a6;
+    --done-bg: #153826;
+    --rest: #b9c0cc;
+    --rest-bg: #272b33;
+    --missed: #ff9d9d;
+    --missed-bg: #43201f;
+  }
+  :root { color-scheme: dark; }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-done: var(--done);
+  --color-done-bg: var(--done-bg);
+  --color-rest: var(--rest);
+  --color-rest-bg: var(--rest-bg);
+  --color-missed: var(--missed);
+  --color-missed-bg: var(--missed-bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:not(:disabled), select, summary { cursor: pointer; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface p-4 md:p-5; }
+  .field { @apply min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base; }
+  .btn { @apply inline-flex min-h-11 whitespace-nowrap items-center justify-center rounded-xl border border-line px-4 font-medium hover:border-accent disabled:opacity-50; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-4 font-semibold text-accent-text hover:opacity-90 disabled:opacity-40; }
+}

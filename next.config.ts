@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // PGlite (local development only) loads its own WASM files, so don't bundle it.
   serverExternalPackages: ['@electric-sql/pglite'],
   poweredByHeader: false,
+  // lib/db.ts reads the schema at runtime, so ship it with the server functions.
+  outputFileTracingIncludes: { '/*': ['./db/schema.sql'] },
   async headers() {
     return [
       {
