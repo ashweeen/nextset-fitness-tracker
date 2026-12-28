@@ -30,11 +30,22 @@ export function monthSummary(month: string, logs: DayLog[], today: string) {
   return { attended, missed };
 }
 
-/** Workout days in the Monday to Sunday week containing today. */
-export function weekCount(logs: DayLog[], today: string): number {
+/** The seven dates, Monday to Sunday, of the week containing today. */
+export function weekDates(today: string): string[] {
   const monday = addDays(today, -weekdayIndex(today));
-  const sunday = addDays(monday, 6);
-  return logs.filter((l) => l.status === 'workout' && l.date >= monday && l.date <= sunday).length;
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 }
+
+const weekWorkouts = (logs: DayLog[], today: string) => {
+  const dates = weekDates(today);
+  return logs.filter((l) => l.status === 'workout' && dates.includes(l.date));
+};
+
+/** Workout days this week. */
+export const weekCount = (logs: DayLog[], today: string) => weekWorkouts(logs, today).length;
+
+/** Different muscle groups trained this week. */
+export const weekMuscles = (logs: DayLog[], today: string) =>
+  new Set(weekWorkouts(logs, today).flatMap((l) => l.muscles)).size;
 
 export const totalAttended = (logs: DayLog[]) => logs.filter((l) => l.status === 'workout').length;

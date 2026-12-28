@@ -14,7 +14,7 @@
 
 Four tabs, placed to suit the screen (see section 3):
 
-**Today** · **Calendar** · **Insights** · **Body**
+**Summary** · **History** · **Trends** · **Body**
 
 ## 3. Responsive layouts
 
@@ -134,7 +134,7 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 
 ## 7. Visual style
 
-The NextSet design system is the reference: [DESIGN.md](../design-systems/nextset/DESIGN.md) for the rules, [tokens.css](../design-systems/nextset/tokens.css) for every value, and [components.html](../design-systems/nextset/components.html) for a preview. It uses the Open Design package format.
+The NextSet design system is the reference: [DESIGN.md](../design-systems/nextset/DESIGN.md) for the rules, [tokens.css](../design-systems/nextset/tokens.css) for every value, and [components.html](../design-systems/nextset/components.html) for a preview. It is dark only, modelled on the iOS fitness look: a week strip and two activity rings on the summary, and a small ring for each day in History. Screens called Today, Calendar and Insights above are labelled Summary, History and Trends in the app.
 
 `tests/design-system.test.ts` fails if a page or component steps outside it.
 

@@ -133,7 +133,7 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
                   <span className="block font-medium">{day(m.date)}</span>
                   <span className="hint">{m.weightKg} kg · BMI {assessBmi(m.heightCm, m.weightKg, bmiUpper).bmi.toFixed(1)}</span>
                 </span>
-                <span className="flex gap-2">
+                <span className="flex flex-wrap gap-2">
                   <button
                     className="btn"
                     aria-label={`Edit ${day(m.date)}`}

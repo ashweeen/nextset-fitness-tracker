@@ -9,10 +9,14 @@ export function Logo({ className = 'size-8' }: { className?: string }) {
   );
 }
 
-export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+/** iOS large title, with an optional small date above it. */
+export function PageHeader({ title, date, children }: { title: string; date?: string; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="page-title">{title}</h1>
+    <header className="flex flex-wrap items-end justify-between gap-3 pt-2">
+      <div>
+        {date && <p className="eyebrow">{date}</p>}
+        <h1 className="page-title">{title}</h1>
+      </div>
       {children}
     </header>
   );
@@ -33,7 +37,7 @@ export function FullPage({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div className="card w-full max-w-sm space-y-4">
-        <p className="flex items-center gap-2 font-display text-xl font-semibold">
+        <p className="flex items-center gap-2 text-xl font-bold">
           <Logo /> NextSet
         </p>
         {children}

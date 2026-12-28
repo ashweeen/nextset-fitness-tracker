@@ -19,6 +19,9 @@
   --color-success-bg: var(--success-bg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
+  --color-ring-days: var(--ring-days);
+  --color-ring-muscles: var(--ring-muscles);
+  --color-data: var(--data);
 
   --font-*: initial;
   --font-sans: var(--font-body);
@@ -28,6 +31,7 @@
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
   --text-*: initial;
   --text-xs: var(--text-xs);
@@ -64,12 +68,12 @@
   body {
     background: var(--bg);
     color: var(--fg);
+    font-size: var(--text-base);
     line-height: var(--leading-body);
   }
 
   h1, h2 {
-    font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
@@ -93,36 +97,36 @@
 }
 
 @layer components {
-  .card { @apply rounded-lg bg-surface p-4 shadow-ring md:p-5; }
+  .card { @apply rounded-lg bg-surface p-4 md:p-5; }
   .eyebrow { @apply text-sm font-semibold uppercase text-muted; letter-spacing: var(--tracking-caps); }
   .page-title { @apply text-3xl; }
   .card-title { @apply text-xl; }
-  .stat { @apply font-display text-3xl font-semibold tabular-nums; line-height: var(--leading-tight); }
+  .section-title { @apply px-1 pt-2 text-xl; }
+  .stat { @apply font-display text-2xl font-bold tabular-nums; line-height: var(--leading-tight); }
 
-  .btn { @apply press inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-control px-4 font-medium hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50; letter-spacing: var(--tracking-label); }
+  /* Buttons are filled, not outlined, as on iOS. */
+  .btn { @apply press inline-flex min-h-11 items-center justify-center gap-2 text-center rounded-pill bg-sunken px-5 font-semibold hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-danger { @apply text-danger; }
-  .btn-primary { @apply press inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-4 font-semibold text-accent-on disabled:cursor-not-allowed disabled:opacity-50; letter-spacing: var(--tracking-label); &:hover { background: var(--accent-hover); } &:active { background: var(--accent-active); } }
-  .link { @apply inline-flex min-h-11 items-center font-medium text-fg underline underline-offset-4 hover:text-fg-2; }
+  .btn-primary { @apply press inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-accent px-5 font-semibold text-accent-on disabled:cursor-not-allowed disabled:opacity-50; &:hover { background: var(--accent-hover); } &:active { background: var(--accent-active); } }
+  .link { @apply inline-flex min-h-11 items-center font-medium text-accent hover:brightness-110; }
 
-  .chip { @apply press flex min-h-12 items-center justify-center gap-1.5 rounded-md border border-control px-2 font-medium hover:bg-sunken aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg; }
-  .segmented { @apply flex flex-wrap gap-1 rounded-lg bg-surface p-1 shadow-ring; }
-  .segmented > button { @apply press min-h-11 rounded-md px-4 font-medium text-muted hover:text-fg aria-pressed:bg-fg aria-pressed:text-bg; }
+  .chip { @apply press flex min-h-14 items-center gap-2.5 rounded-md bg-sunken px-3 text-left font-semibold hover:brightness-125 aria-pressed:bg-accent aria-pressed:text-accent-on aria-pressed:hover:brightness-100; }
+  .segmented { @apply flex flex-wrap gap-0.5 rounded-md bg-surface p-0.5; }
+  .segmented > button { @apply press min-h-11 rounded-sm px-5 text-sm font-semibold text-fg-2 aria-pressed:bg-sunken aria-pressed:text-fg; }
 
-  .field { @apply min-h-11 w-full min-w-0 rounded-md border border-control bg-bg px-3 text-base aria-invalid:border-danger; }
+  .field { @apply min-h-12 w-full min-w-0 rounded-sm border border-transparent bg-sunken px-3 text-base aria-invalid:border-danger; }
   .label { @apply block text-sm font-medium text-muted; }
   .hint { @apply text-sm text-muted; }
   .error-text { @apply text-sm font-medium text-danger; }
 
-  .set-bar { @apply flex gap-1.5; }
-  .set-bar > span { @apply h-2 flex-1 rounded-pill bg-sunken; }
-  .set-bar > span[data-done] { @apply bg-success; }
-
-  .skeleton { @apply animate-pulse rounded-lg bg-surface shadow-ring; }
+  .skeleton { @apply animate-pulse rounded-lg bg-surface; }
   .sheet[open] { animation: sheet-in var(--motion-base) var(--ease-standard); }
+  /* Frosted tab bar */
+  .material { background: color-mix(in oklab, var(--surface), transparent 20%); backdrop-filter: blur(20px) saturate(1.6); }
 }
 
 @keyframes sheet-in {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(48px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

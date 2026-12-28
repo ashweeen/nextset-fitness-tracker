@@ -24,7 +24,7 @@ export default async function BodyPage() {
             {last && result ? (
               <>
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-display text-4xl font-semibold tabular-nums">BMI {result.bmi.toFixed(1)}</span>
+                  <span className="font-display text-4xl font-bold tabular-nums">BMI {result.bmi.toFixed(1)}</span>
                   <span className="font-semibold">{result.category}</span>
                 </p>
                 <div className="relative h-3 rounded-pill bg-danger-bg" aria-hidden="true">
@@ -54,6 +54,9 @@ export default async function BodyPage() {
             )}
           </section>
           <Goals settings={settings} />
+        </div>
+        <div className="space-y-4">
+          <CheckInAndHistory measurements={measurements} today={today} bmiUpper={settings.bmiUpper} />
           <section data-od-id="data" className="card space-y-4">
             <h2 className="eyebrow">Your data</h2>
             <a href="/api/export" download className="btn w-full">Export data</a>
@@ -61,9 +64,6 @@ export default async function BodyPage() {
               <button className="btn w-full">Log out</button>
             </form>
           </section>
-        </div>
-        <div className="space-y-4">
-          <CheckInAndHistory measurements={measurements} today={today} bmiUpper={settings.bmiUpper} />
         </div>
       </div>
     </>

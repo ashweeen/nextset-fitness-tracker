@@ -23,7 +23,7 @@ export default function InsightsView({ logs, today, children }: { logs: DayLog[]
 
   return (
     <>
-      <PageHeader title="Insights">
+      <PageHeader title="Trends">
         <div role="group" aria-label="Time range" className="segmented">
           {RANGES.map((r) => (
             <button
@@ -42,17 +42,17 @@ export default function InsightsView({ logs, today, children }: { logs: DayLog[]
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:grid-cols-1">
             <section data-od-id="most-trained" className="card">
               <h2 className="eyebrow">Most trained</h2>
-              <p className="stat">{most.join(', ') || 'All even'}</p>
+              <p className="stat text-ring-muscles">{most.join(', ') || 'All even'}</p>
             </section>
             <section data-od-id="needs-love" className="card">
               <h2 className="eyebrow">Needs love</h2>
-              <p className={least.length > 2 ? 'card-title font-display font-semibold' : 'stat'}>{least.join(', ') || 'All even'}</p>
+              <p className={least.length > 2 ? 'card-title text-ring-days' : 'stat text-ring-days'}>{least.join(', ') || 'All even'}</p>
             </section>
           </div>
         )}
 
         <section data-od-id="muscle-balance" className="card lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          {!empty && <h2 className="eyebrow mb-3">Days trained per muscle</h2>}
+          {!empty && <h2 className="card-title mb-3">Days trained per muscle</h2>}
           {empty ? (
             <EmptyState title="Nothing to compare yet" action={<Link href="/" className="btn-primary">Log a workout</Link>}>
               No workouts in this range. Log one and your muscle balance shows up here.
@@ -60,10 +60,10 @@ export default function InsightsView({ logs, today, children }: { logs: DayLog[]
           ) : (
             <ul className="space-y-3">
               {counts.map((c) => (
-                <li key={c.muscle} className="grid grid-cols-[6rem_1fr_2rem] items-center gap-2">
+                <li key={c.muscle} className="grid grid-cols-[6rem_minmax(0,1fr)_2rem] items-center gap-2">
                   <span>{c.muscle}</span>
                   <span className="h-4 rounded-pill bg-sunken" aria-hidden="true">
-                    <span className="block h-4 rounded-pill bg-fg-2" style={{ width: `${(c.count / max) * 100}%` }} />
+                    <span className="block h-4 rounded-pill bg-data" style={{ width: `${(c.count / max) * 100}%` }} />
                   </span>
                   <span className="text-right font-semibold tabular-nums">{c.count}</span>
                 </li>

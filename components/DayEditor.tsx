@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/dates';
 import { MUSCLES, type Muscle } from '@/lib/muscles';
 import type { DayLog, DayStatus } from '@/lib/types';
 import Icon, { Spinner } from './Icon';
+import MuscleIcon from './MuscleIcon';
 import SlowNotice from './SlowNotice';
 import { useToast } from './Toast';
 import { useAction } from './useAction';
@@ -69,7 +70,7 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
     );
   };
 
-  const chip = (label: string, selected: boolean, onClick: () => void, star = false) => (
+  const chip = (label: Muscle | 'Cardio', selected: boolean, onClick: () => void, star = false) => (
     <button
       key={label}
       type="button"
@@ -77,11 +78,12 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
       onClick={onClick}
       className="chip"
     >
+      <MuscleIcon name={label} className={selected ? 'size-6' : 'size-6 text-accent'} />
+      <span className="min-w-0 flex-1">{label}</span>
       {selected && <Icon name="check" />}
-      {label}
       {star && !selected && (
         <>
-          <Icon name="star" className="size-3.5 text-muted" />
+          <Icon name="star" className="size-3.5 text-accent" />
           <span className="sr-only">(suggested)</span>
         </>
       )}
@@ -93,7 +95,7 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="What did you train?" className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2">
+      <div role="group" aria-label="What did you train?" className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
         {MUSCLES.map((m) =>
           chip(
             m,
@@ -114,14 +116,14 @@ export default function DayEditor({ date, log, suggested = [], onSaved, onDirtyC
       </p>
       <SlowNotice active={pending} />
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn flex-1" disabled={pending} onClick={() => commit('rest')}>
+        <button type="button" className="btn flex-1 !px-2" disabled={pending} onClick={() => commit('rest')}>
           {busy('rest')}Rest day
         </button>
-        <button type="button" className="btn flex-1" disabled={pending} onClick={() => commit('missed')}>
+        <button type="button" className="btn flex-1 !px-2" disabled={pending} onClick={() => commit('missed')}>
           {busy('missed')}Skipped
         </button>
         {log && (
-          <button type="button" className="btn btn-danger flex-1" disabled={pending} onClick={() => commit('clear')}>
+          <button type="button" className="btn btn-danger flex-1 !px-2" disabled={pending} onClick={() => commit('clear')}>
             {busy('clear')}Clear
           </button>
         )}

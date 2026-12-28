@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayState, monthSummary, weekCount } from '@/lib/attendance';
+import { dayState, monthSummary, weekCount, weekMuscles } from '@/lib/attendance';
 import { assessBmi, checkInDue, toTarget } from '@/lib/bmi';
 import { addMonths, isValidDate, todayIn, weekdayIndex } from '@/lib/dates';
 import { MUSCLES, type Muscle } from '@/lib/muscles';
@@ -47,6 +47,10 @@ describe('attendance', () => {
   it('does not count rest days as missed', () => {
     const rest: DayLog = { date: '2026-12-03', status: 'rest', muscles: [], cardio: false };
     expect(monthSummary('2026-12', [...logs, rest], '2026-12-06')).toEqual({ attended: 2, missed: 1 });
+  });
+  it('counts different muscles once per week', () => {
+    const week = [workout('2026-12-28', 'Abs', 'Back'), workout('2026-12-29', 'Back'), workout('2026-12-20', 'Legs')];
+    expect(weekMuscles(week, '2026-12-29')).toBe(2);
   });
   it('counts the current week across a year end', () => {
     const week = [workout('2026-12-27', 'Abs'), workout('2026-12-28', 'Abs'), workout('2027-01-01', 'Abs')];

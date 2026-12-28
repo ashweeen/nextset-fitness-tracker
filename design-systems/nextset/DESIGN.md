@@ -4,61 +4,59 @@
 
 ## Visual theme and atmosphere
 
-A training log you open with one thumb between sets. Calm slate surfaces, big condensed numbers, one spark of energy orange. It should feel athletic and private: no streak pressure, no celebration animations, no marketing voice.
+Modelled on the iOS fitness experience: a true black screen, grouped grey cards, large bold titles and vivid rings that show progress at a glance. It borrows the patterns, not Apple's name, logo or artwork.
 
-**Signature:** the *set bar*, a row of equal segments that fills as the week's gym days are done.
+**Signature:** *rings*. Outer pink for showing up, inner lime for muscle groups trained. The same pair appears large on the summary and small on every day.
 
 ## Color
 
-Tokens live in `tokens.css`. Components use token names, never raw values.
+Dark only. Tokens live in `tokens.css`; components use token names, never raw values.
 
 | Token | Role |
 |---|---|
-| `--bg`, `--surface`, `--surface-warm` | Page, card, sunken track or hover |
-| `--fg`, `--fg-2`, `--muted` | Primary, secondary and supporting text |
-| `--border`, `--control` | Card edges; control outlines (3:1) |
-| `--accent` | The logo and the one main action. **At most 2 uses on any screen** |
-| `--success`, `--danger`, `--warn` | State only, always with an icon or words |
+| `--bg` | Page: true black |
+| `--surface`, `--surface-warm` | Card; buttons, fields and tracks inside a card |
+| `--fg`, `--muted` | Primary and supporting text |
+| `--accent` | Tint: selection, current tab, links, main button |
+| `--ring-days`, `--ring-muscles` | The two rings and their numbers |
+| `--data` | Chart bars |
+| `--success`, `--danger`, `--warn` | State, always with an icon or words |
 
-- Selection is neutral: an inverted `--fg` fill with a tick. It never uses the accent.
-- Links are underlined `--fg`. The current tab is shown by weight, fill and a bar, not colour.
-- Light and dark follow the device. Every text pair is at least 4.5:1.
+Every text pair is at least 4.5:1.
 
 ## Typography
 
-- **Display:** Barlow Condensed 600, for page titles, card titles and big numbers.
-- **Body:** Barlow at three weights: 400 read, 500 emphasise, 600 announce. No 700.
-- **Scale:** 12, 14, 16, 20, 24, 30, 36, 48 px, as `--text-xs` to `--text-4xl`.
-- **Tracking:** display `-0.01em`; labels and buttons `0.02em`; capitals `0.08em`.
-- Numbers that line up use tabular figures. Lines of prose stop at 65 characters.
+- The system font (San Francisco on Apple devices), with Inter elsewhere. Numbers use the rounded face where available.
+- Weights: 400 read, 500 emphasise, 600 controls, 700 titles and numbers.
+- Scale: 12, 14, 17, 20, 22, 28, 34, 48 px, as `--text-xs` to `--text-4xl`.
+- Large titles sit left, with a small capitals date above on the summary.
 
 ## Spacing and layout
 
-- 4px grid. Cards pad 16px on phones and 20px above.
-- Radius: 8 small, 12 controls, 16 cards, pill for bars.
-- Content is at most 72rem wide. Navigation is a bottom bar below 768px, a rail to 1023px, a sidebar from 1024px.
+- 4px grid. Cards pad 16px on phones and 20px above, separated by tone, not borders.
+- Radius: 10 small, 14 tiles, 20 cards, pill for buttons.
+- Content is at most 64rem wide. Navigation is a frosted bottom bar below 768px, a rail to 1023px, a sidebar from 1024px.
 
 ## Components
 
-| Component | Class | Notes |
+| Component | Where | Notes |
 |---|---|---|
-| Card | `card` | One subject each; hairline ring, no shadow |
-| Card label | `eyebrow` | Small capitals in `--muted` |
-| Page title | `page-title` | One per page |
-| Primary button | `btn-primary` | One per screen |
-| Button | `btn` | Everything else; `btn-danger` for removal |
-| Chip | `chip` | Toggle with `aria-pressed`; tick when on |
-| Segmented control | `segmented` | One of a few options |
-| Field | `field` | Visible label above, error below |
-| Link | `link` | Underlined, at least 44px tall |
-| Set bar | `set-bar` | Weekly progress |
-| Empty state | `EmptyState` | Title, one sentence, one action |
+| Card | `card` | Grouped grey panel |
+| Page header | `PageHeader` | Large title, optional date |
+| Rings | `Rings`, `DayRing` | Always with numbers or a text label |
+| Activity card | `ActivityCard` | Rings plus this week's numbers |
+| Week strip | `WeekStrip` | Monday to Sunday |
+| Muscle tile | `chip` + `MuscleIcon` | Toggle with `aria-pressed`; tick when on |
+| Buttons | `btn-primary`, `btn` | Filled pills; `btn-danger` for removal |
+| Segmented control | `segmented` | iOS style |
+| Field | `field` | Label above, error below |
+| Empty state | `EmptyState` | Title, sentence, one action |
 
-Targets are at least 44px. Every control has hover, pressed, focus and disabled states. `components.html` shows them all.
+Targets are at least 44px. `components.html` shows the basics.
 
 ## Depth and elevation
 
-Three levels only: flat, ring (cards) and raised (day sheet, toast).
+Cards are flat. Only the day sheet and toast are raised.
 
 ## Motion and interaction
 
@@ -80,10 +78,10 @@ Design for 360px first. No sideways scrolling up to 200% text. The day editor is
 
 ## Anti-patterns
 
-- A second accent, gradients or glow.
+- A third ring, or a ring for something that has no goal.
+- Outlined cards or buttons.
 - Emoji or text characters as icons.
-- Cards with a coloured left border.
-- Weight 700, or capitals without tracking.
+- Apple's logo, product names or artwork.
 - Raw hex, arbitrary sizes or Tailwind's default palette in components.
 
 ## Agent prompt guide

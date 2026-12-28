@@ -34,7 +34,7 @@ export default function TodayLog({ date, log, suggested, firstUse }: Props) {
       <section data-od-id="today-summary" className="card space-y-3">
         <h2 className="card-title flex items-center gap-2">
           {TITLE[log.status]}
-          {log.status === 'workout' && <Icon name="check" className="size-5 text-success" />}
+          {log.status === 'workout' && <Icon name="check" className="size-6 text-success" />}
         </h2>
         {log.status === 'workout' && (
           <p className="text-muted">{[...log.muscles, ...(log.cardio ? ['Cardio'] : [])].join(' · ')}</p>
@@ -45,7 +45,7 @@ export default function TodayLog({ date, log, suggested, firstUse }: Props) {
   }
 
   return (
-    <section data-od-id="today-log" className="card space-y-3">
+    <section id="log" data-od-id="today-log" className="card space-y-3">
       <h2 className="card-title">What did you train?</h2>
       {firstUse && <p className="hint">Pick muscles and save to start your history. Your calendar and suggestions build from there.</p>}
       <DayEditor

@@ -3,7 +3,7 @@
   "id": "nextset",
   "name": "NextSet",
   "category": "Health & Fitness",
-  "description": "A calm, athletic system for a personal workout tracker: slate neutrals, one energy-orange accent, condensed numerals.",
+  "description": "A dark, iOS-style system for a personal workout tracker: true black, grouped cards and progress rings.",
   "source": { "type": "local", "origin": "Written for this app, in the Open Design package format" },
   "files": { "design": "DESIGN.md", "tokens": "tokens.css", "components": "components.html" }
 }
