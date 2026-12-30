@@ -32,5 +32,5 @@ export async function login(_: string | null, form: FormData): Promise<string | 
     path: '/',
     maxAge: SESSION_SECONDS,
   });
-  redirect('/');
+  redirect('/summary');
 }

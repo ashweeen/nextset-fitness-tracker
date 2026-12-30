@@ -6,7 +6,7 @@ export default function NotFound() {
     <FullPage>
       <h1 className="card-title">Page not found</h1>
       <p className="text-muted">There is nothing at this address.</p>
-      <Link href="/" className="btn-primary w-full">Go to Today</Link>
+      <Link href="/summary" className="btn-primary w-full">Go to Summary</Link>
     </FullPage>
   );
 }

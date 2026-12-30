@@ -17,7 +17,7 @@ cp .env.example .env.local   # fill in APP_PASSPHRASE and SESSION_SECRET
 npm run dev                  # http://localhost:3000
 ```
 
-To let a partner look (and ask you to update), also set `PARTNER_PASSPHRASE` to a different passphrase and share that one with them. They use the same address and choose **Partner view**.
+To let a partner look (and ask you to update), also set `PARTNER_PASSPHRASE` to a different passphrase and share that one with them. They use the same address and choose **Login as partner**.
 
 With `DATABASE_URL` empty, data goes to a local database in `.data/`.
 

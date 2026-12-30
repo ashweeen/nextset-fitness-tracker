@@ -69,7 +69,7 @@ export default function LoginForm({ as }: { as: Role }) {
         </button>
         <SlowNotice active={pending} />
       </form>
-      <Link href="/welcome" className="link">Back</Link>
+      <Link href="/" className="link">Back</Link>
     </FullPage>
   );
 }

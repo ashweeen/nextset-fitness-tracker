@@ -54,7 +54,7 @@ export default function InsightsView({ logs, today, readOnly, children }: { logs
         <section data-od-id="muscle-balance" className="card lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {!empty && <h2 className="card-title mb-3">Days trained per muscle</h2>}
           {empty ? (
-            <EmptyState title="Nothing to compare yet" action={!readOnly && <Link href="/" className="btn-primary">Log a workout</Link>}>
+            <EmptyState title="Nothing to compare yet" action={!readOnly && <Link href="/summary" className="btn-primary">Log a workout</Link>}>
               {readOnly ? 'No workouts in this range yet.' : 'No workouts in this range. Log one and your muscle balance shows up here.'}
             </EmptyState>
           ) : (

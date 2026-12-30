@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'NextSet',
     short_name: 'NextSet',
-    start_url: '/',
+    start_url: '/summary',
     display: 'standalone',
     background_color: '#000000',
     theme_color: '#000000',

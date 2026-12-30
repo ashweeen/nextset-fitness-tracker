@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Logo } from './ui';
 
 const LINKS = [
-  { href: '/', label: 'Summary', icon: 'M12 3a9 9 0 109 9 9 9 0 00-9-9zM12 8a4 4 0 104 4 4 4 0 00-4-4z' },
+  { href: '/summary', label: 'Summary', icon: 'M12 3a9 9 0 109 9 9 9 0 00-9-9zM12 8a4 4 0 104 4 4 4 0 00-4-4z' },
   { href: '/calendar', label: 'History', icon: 'M7 2v3M17 2v3M4 8h16M5 4h14a1 1 0 011 1v15a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z' },
   { href: '/insights', label: 'Trends', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
   { href: '/body', label: 'Body', icon: 'M12 8a3 3 0 100-6 3 3 0 000 6zM5 11h14M12 11v5M8 22l4-6 4 6' },
@@ -36,7 +36,7 @@ export default function AppNav({ checkInDue, requests }: { checkInDue: boolean; 
                   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={icon} />
                   </svg>
-                  {((href === '/body' && checkInDue) || (href === '/' && requests > 0)) && (
+                  {((href === '/body' && checkInDue) || (href === '/summary' && requests > 0)) && (
                     <span className="absolute -right-1 -top-1 size-2.5 rounded-pill bg-danger">
                       <span className="sr-only">{href === '/body' ? 'Check-in due' : 'Update requested'}</span>
                     </span>
