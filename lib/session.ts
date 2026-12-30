@@ -7,7 +7,7 @@ import { SESSION_COOKIE, verifyToken, type Role } from './token';
 /** Anyone signed in, owner or partner. Use for reading. */
 export async function requireSession(): Promise<Role> {
   const role = verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
-  if (!role) redirect('/login');
+  if (!role) redirect('/welcome');
   return role;
 }
 

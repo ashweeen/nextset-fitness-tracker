@@ -112,6 +112,10 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 - Small print: "BMI is a rough guide. It can't tell muscle from fat."
 - Number fields open the numeric keypad.
 
+### Welcome
+
+Shown to anyone signed out, including after logging out. A headline, the two rings, and two buttons: **My workouts** (main) and **Partner view**. Each opens a passphrase screen that accepts only that person's passphrase. It shows no personal data. Signed-in visitors skip it.
+
 ### Partner view
 
 - A "View only" label on every screen; no logging, editing, goals or export.
@@ -130,7 +134,7 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 
 | State | What the user sees |
 |---|---|
-| First visit | Passphrase screen, then Today with "Pick what you trained to start your history" |
+| First visit | Welcome page, passphrase screen, then Today with "Pick what you trained to start your history" |
 | No data in Insights | "Log a few workouts to see patterns" |
 | No measurement yet | The form, with the reminder banner on Today |
 | Loading | Skeleton blocks, not a blank screen |

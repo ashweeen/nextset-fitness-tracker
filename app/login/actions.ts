@@ -18,7 +18,8 @@ export async function login(_: string | null, form: FormData): Promise<string | 
   }
 
   const role = roleForPassphrase(String(form.get('passphrase') ?? ''));
-  if (!role) return 'Wrong passphrase';
+  // The passphrase has to match the door that was chosen, so nobody lands in the other view.
+  if (!role || role !== form.get('as')) return 'Wrong passphrase';
 
   // Only the owner resets the count. Otherwise the partner could sign in between guesses
   // and keep guessing the owner's passphrase.

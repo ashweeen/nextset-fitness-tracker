@@ -35,7 +35,7 @@ Phone / laptop browser
         │ HTTPS
         ▼
 Next.js on Vercel
-  ├─ proxy.ts        → redirects to /login without a valid session
+  ├─ proxy.ts        → redirects to /welcome without a valid session
   ├─ Pages (server)  → read data, render
   └─ Server Actions  → check session, validate, write
         │
@@ -94,6 +94,7 @@ create table login_attempts (
 
 ```
 app/
+  welcome/page.tsx        # landing page: owner or partner
   login/page.tsx
   (app)/
     page.tsx              # Today

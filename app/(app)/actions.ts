@@ -105,5 +105,5 @@ export async function removeNudge(input: unknown): Promise<Result> {
 
 export async function logout() {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect('/login');
+  redirect('/welcome');
 }
