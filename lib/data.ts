@@ -1,7 +1,8 @@
 import 'server-only';
 import { query } from './db';
+import { PENDING_NUDGES } from './pending.sql';
 import { requireSession } from './session';
-import type { DayLog, Measurement, Settings } from './types';
+import type { DayLog, Measurement, Nudge, Settings } from './types';
 
 export async function getLogs(): Promise<DayLog[]> {
   await requireSession();
@@ -29,4 +30,9 @@ export async function getSettings(): Promise<Settings> {
     targetWeightKg: row?.target_weight_kg == null ? null : Number(row.target_weight_kg),
     bmiUpper: row ? Number(row.bmi_upper) : 25,
   };
+}
+
+export async function getNudges(): Promise<Nudge[]> {
+  await requireSession();
+  return (await query(PENDING_NUDGES)) as unknown as Nudge[];
 }

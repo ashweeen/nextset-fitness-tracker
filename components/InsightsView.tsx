@@ -12,7 +12,7 @@ const RANGES: { value: Range; label: string }[] = [
   { value: 'all', label: 'All' },
 ];
 
-export default function InsightsView({ logs, today, children }: { logs: DayLog[]; today: string; children: React.ReactNode }) {
+export default function InsightsView({ logs, today, readOnly, children }: { logs: DayLog[]; today: string; readOnly: boolean; children: React.ReactNode }) {
   // The range lives in the address, so reload and Back keep your choice.
   const param = useSearchParams().get('range');
   const range: Range = param === 'all' ? 'all' : param === '90' ? 90 : 30;
@@ -54,8 +54,8 @@ export default function InsightsView({ logs, today, children }: { logs: DayLog[]
         <section data-od-id="muscle-balance" className="card lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {!empty && <h2 className="card-title mb-3">Days trained per muscle</h2>}
           {empty ? (
-            <EmptyState title="Nothing to compare yet" action={<Link href="/" className="btn-primary">Log a workout</Link>}>
-              No workouts in this range. Log one and your muscle balance shows up here.
+            <EmptyState title="Nothing to compare yet" action={!readOnly && <Link href="/" className="btn-primary">Log a workout</Link>}>
+              {readOnly ? 'No workouts in this range yet.' : 'No workouts in this range. Log one and your muscle balance shows up here.'}
             </EmptyState>
           ) : (
             <ul className="space-y-3">

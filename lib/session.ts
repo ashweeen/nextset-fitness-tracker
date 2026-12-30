@@ -2,10 +2,18 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { todayIn } from './dates';
-import { SESSION_COOKIE, verifyToken } from './token';
+import { SESSION_COOKIE, verifyToken, type Role } from './token';
 
-export async function requireSession() {
-  if (!verifyToken((await cookies()).get(SESSION_COOKIE)?.value)) redirect('/login');
+/** Anyone signed in, owner or partner. Use for reading. */
+export async function requireSession(): Promise<Role> {
+  const role = verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
+  if (!role) redirect('/login');
+  return role;
+}
+
+/** Use for anything that changes the owner's data. */
+export async function requireOwner() {
+  if ((await requireSession()) !== 'owner') redirect('/');
 }
 
 /** Today in the browser's time zone (stored in a cookie), so late workouts land on the right day. */

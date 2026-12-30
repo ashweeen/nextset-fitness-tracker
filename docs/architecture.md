@@ -6,7 +6,7 @@ See [requirements.md](requirements.md) for the requirement IDs used here.
 
 ## 1. Guiding principles
 
-- One user, so no user tables, roles or account system.
+- One owner and one optional view-only partner, so two passphrases, but no user tables or account system.
 - One codebase, one deployment.
 - Store facts only. Derive missed days, statistics, suggestions and BMI.
 
@@ -69,6 +69,17 @@ create table settings (
   bmi_upper   numeric(3,1) not null default 25
 );
 
+-- Added to measurements, to tell whether a request was answered.
+alter table measurements add column updated_at timestamptz not null default now();
+
+-- Requests from the partner. Whether one is still waiting is derived (lib/pending.sql.ts).
+create table nudges (
+  kind       text not null check (kind in ('day', 'weight')),
+  date       date not null,
+  created_at timestamptz not null default now(),
+  primary key (kind, date)
+);
+
 create table login_attempts (
   id           bigserial primary key,
   attempted_at timestamptz not null default now()
@@ -125,9 +136,10 @@ Vercel servers run in UTC, which would put a late-night workout on the wrong day
 ### Authentication (N1)
 
 - `APP_PASSPHRASE` and `SESSION_SECRET` are Vercel environment variables.
+- An optional `PARTNER_PASSPHRASE` signs in as the partner. The role is part of the signed cookie. Every action that changes the owner's data checks for the owner; the partner can only add or remove requests. Removing or changing the passphrase signs the partner out.
 - A correct passphrase sets a signed, `HttpOnly`, `Secure`, `SameSite=Lax` cookie lasting 90 days.
 - The session is checked in `proxy.ts` **and** again in every server action and API route.
-- After 5 failed attempts in 15 minutes, login is blocked for the rest of that window. The count lives in the database because serverless memory is not shared.
+- After 5 failed attempts in 15 minutes, login is blocked for the rest of that window. Only an owner login resets the count, so the partner cannot reset it between guesses. The count lives in the database because serverless memory is not shared.
 - Use a long passphrase, since the URL is public.
 
 ### Responsive layout (N4)

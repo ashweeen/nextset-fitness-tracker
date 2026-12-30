@@ -112,6 +112,13 @@ Designed for the phone first, then widened. The wireframes in section 4 show the
 - Small print: "BMI is a rough guide. It can't tell muscle from fat."
 - Number fields open the numeric keypad.
 
+### Partner view
+
+- A "View only" label on every screen; no logging, editing, goals or export.
+- **Summary** replaces the logging form with **Today** and **Weight** cards, each with a button to ask for an update.
+- **History:** tapping a day shows what was logged and **Ask to update this day**. A circled date has a request waiting.
+- The owner sees **Your partner asked** at the top of Summary, with **Open** and **Dismiss**, and a dot on the Summary tab.
+
 ## 5. Monthly reminder
 
 - A banner at the top of **Today**: "Time for your monthly check-in" with **Update now** and **Later**.

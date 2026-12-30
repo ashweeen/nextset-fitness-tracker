@@ -23,3 +23,12 @@ create table if not exists login_attempts (
   id           bigserial primary key,
   attempted_at timestamptz not null default now()
 );
+
+alter table measurements add column if not exists updated_at timestamptz not null default now();
+
+create table if not exists nudges (
+  kind       text not null check (kind in ('day', 'weight')),
+  date       date not null,
+  created_at timestamptz not null default now(),
+  primary key (kind, date)
+);

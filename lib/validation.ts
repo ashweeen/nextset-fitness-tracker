@@ -36,3 +36,5 @@ export const settingsSchema = z.object({
 });
 
 export const dateSchema = date;
+
+export const nudgeSchema = z.object({ kind: z.enum(['day', 'weight']), date });

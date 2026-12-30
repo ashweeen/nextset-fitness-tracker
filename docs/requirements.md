@@ -12,13 +12,15 @@ A very simple personal web app that answers five questions:
 4. What should I train next?
 5. Am I at a healthy weight for my height?
 
-**User:** one person (the owner). Used mostly on a phone, right before or after the gym, and also on a tablet and a desktop.
+**Users:** one person who logs (the owner), and optionally their partner, who can look and ask for updates.
+
+**Owner:** Used mostly on a phone, right before or after the gym, and also on a tablet and a desktop.
 
 ## 2. Out of scope
 
 - Calories, diet, water or sleep tracking
 - Exercises, sets, reps and weights lifted
-- Sign-up, multiple users, social or sharing features
+- Sign-up, more than the two roles above, or social features
 - Email, SMS or push notifications (reminders are in-app only)
 - Wearable or health-app integrations
 - Offline logging
@@ -98,11 +100,22 @@ Kilos are rounded up to one decimal. Example: 175 cm and 82 kg gives BMI 26.8, s
 
 BMI cannot tell muscle from fat, so the app says it is a rough guide. Some guidelines use a lower upper limit (23) for people of Asian descent, so the upper limit is a setting.
 
+### Partner access
+
+| ID | P | Requirement | Acceptance criteria |
+|---|---|---|---|
+| R20 | M | View only | My partner signs in with their own passphrase and sees every screen, but cannot change, export or delete my data. |
+| R21 | M | Ask for a day | They can ask me to update today or any past day, and withdraw the request. |
+| R22 | M | Ask for a weigh-in | They can ask me to log my weight. |
+| R23 | M | See the request | Requests show on my Summary, open the right day or form, and can be dismissed. |
+
+A day request clears when that day is saved after it was asked. A weigh-in request clears when a check-in dated no more than 6 days before the request, or later, is saved. Requests are in-app only.
+
 ### App-wide
 
 | ID | P | Requirement | Acceptance criteria |
 |---|---|---|---|
-| N1 | M | Private | Only I can read or change data, protected by one passphrase. I stay signed in on my devices. |
+| N1 | M | Private | Only I can change data, and only I and my partner can read it, each with a separate passphrase. I stay signed in on my devices. |
 | N2 | M | Durable | Data survives clearing the browser or changing phones, and is the same on phone and laptop. |
 | N3 | M | Free | Runs on free tiers only. |
 | N4 | M | Responsive | Every screen works on phone, tablet and desktop, in portrait and landscape, from 360 px wide, with no sideways scrolling. Layouts use the extra space rather than stretching the phone view. All features work with touch, mouse and keyboard. |

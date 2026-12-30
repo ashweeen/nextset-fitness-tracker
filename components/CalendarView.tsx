@@ -6,6 +6,7 @@ import { dayState, monthSummary, totalAttended, trackingStart } from '@/lib/atte
 import { datesInMonth, formatDate, isValidDate, monthOf, shiftMonth, weekdayIndex } from '@/lib/dates';
 import { MUSCLES } from '@/lib/muscles';
 import type { DayLog } from '@/lib/types';
+import DayDetails from './DayDetails';
 import DayEditor from './DayEditor';
 import DayRing from './DayRing';
 import DaySheet from './DaySheet';
@@ -28,11 +29,24 @@ const useIsDesktop = () =>
     () => false,
   );
 
-export default function CalendarView({ logs, today }: { logs: DayLog[]; today: string }) {
+interface Props {
+  logs: DayLog[];
+  today: string;
+  readOnly: boolean;
+  /** Days with a request still waiting. */
+  asked: string[];
+}
+
+export default function CalendarView({ logs, today, readOnly, asked }: Props) {
   // The month lives in the address, so reload and Back keep your place.
-  const param = useSearchParams().get('month') ?? '';
+  const search = useSearchParams();
+  const param = search.get('month') ?? '';
   const month = isValidDate(`${param}-01`) && param <= monthOf(today) ? param : monthOf(today);
-  const [selected, setSelected] = useState<string | null>(null);
+  // A request opens its day straight away.
+  const [selected, setSelected] = useState<string | null>(() => {
+    const day = search.get('day') ?? '';
+    return isValidDate(day) && day <= today ? day : null;
+  });
   const dirty = useRef(false);
   const desktop = useIsDesktop();
 
@@ -57,7 +71,9 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
     window.history.replaceState(null, '', `?month=${shiftMonth(month, by)}`);
   };
 
-  const editor = (
+  const editor = readOnly ? (
+    <DayDetails key={shown} date={shown} log={byDate.get(shown)} asked={asked.includes(shown)} />
+  ) : (
     <DayEditor
       key={shown}
       date={shown}
@@ -86,7 +102,7 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
             const log = byDate.get(date);
             const state = dayState(date, log, start, today);
             const trained = log ? names(log) : [];
-            const label = [formatDate(date, { day: 'numeric', month: 'long' }), state === 'blank' ? 'nothing logged' : STATE[state], ...trained].join(', ');
+            const label = [formatDate(date, { day: 'numeric', month: 'long' }), state === 'blank' ? 'nothing logged' : STATE[state], ...trained, ...(asked.includes(date) ? ['update requested'] : [])].join(', ');
             return (
               <button
                 key={date}
@@ -97,7 +113,7 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
                 onClick={() => select(date)}
                 className={`press flex min-h-16 min-w-0 flex-col items-center gap-1 rounded-sm py-1 tabular-nums hover:bg-sunken md:min-h-28 ${selected === date ? 'bg-sunken' : ''} disabled:opacity-35`}
               >
-                <span className={`flex size-6 items-center justify-center rounded-pill text-sm font-semibold ${date === today ? 'bg-ring-days text-bg' : ''}`}>{Number(date.slice(8))}</span>
+                <span className={`flex size-6 items-center justify-center rounded-pill text-sm font-semibold ${date === today ? 'bg-ring-days text-bg' : ''} ${asked.includes(date) ? 'border-2 border-accent' : ''}`}>{Number(date.slice(8))}</span>
                 <DayRing state={state} muscles={(log?.muscles.length ?? 0) / MUSCLES.length} className="size-8 md:size-10" />
                 <span className="hidden w-full text-xs leading-tight text-muted md:block">
                   {trained.slice(0, 2).map((n) => <span key={n} className="block truncate">{n}</span>)}
@@ -109,13 +125,16 @@ export default function CalendarView({ logs, today }: { logs: DayLog[]; today: s
         </div>
         {logs.length === 0 && (
           <div className="px-2 sm:px-0">
-            <EmptyState title="No workouts yet">Pick a day to log it. Your history starts with the first one.</EmptyState>
+            <EmptyState title="No workouts yet">
+              {readOnly ? 'Logged days show up here. Pick a day to ask for an update.' : 'Pick a day to log it. Your history starts with the first one.'}
+            </EmptyState>
           </div>
         )}
         <div className="border-t border-line px-2 pb-2 pt-3 sm:px-0 sm:pb-0">
           <p className="stat">Attended {attended} · Missed {missed}</p>
           <p className="hint">All time: {totalAttended(logs)} {totalAttended(logs) === 1 ? 'day' : 'days'} attended</p>
           <p className="hint mt-2">Outer ring: showed up. Inner ring: muscle groups trained.</p>
+          {asked.length > 0 && <p className="hint">Circled date: update requested.</p>}
         </div>
       </section>
 

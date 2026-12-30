@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { query } from '@/lib/db';
-import { createToken, passphraseMatches, SESSION_COOKIE, SESSION_SECONDS } from '@/lib/token';
+import { createToken, roleForPassphrase, SESSION_COOKIE, SESSION_SECONDS } from '@/lib/token';
 
 const MAX_ATTEMPTS = 5;
 
@@ -17,10 +17,14 @@ export async function login(_: string | null, form: FormData): Promise<string | 
     return 'Too many attempts. Try again in 15 minutes.';
   }
 
-  if (!passphraseMatches(String(form.get('passphrase') ?? ''))) return 'Wrong passphrase';
+  const role = roleForPassphrase(String(form.get('passphrase') ?? ''));
+  if (!role) return 'Wrong passphrase';
 
-  await query('delete from login_attempts');
-  (await cookies()).set(SESSION_COOKIE, createToken(), {
+  // Only the owner resets the count. Otherwise the partner could sign in between guesses
+  // and keep guessing the owner's passphrase.
+  if (role === 'owner') await query('delete from login_attempts');
+  else await query('delete from login_attempts where id = $1', [id]);
+  (await cookies()).set(SESSION_COOKIE, createToken(role), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',

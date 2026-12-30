@@ -72,7 +72,7 @@ function Field({ label, control, error, hint }: { label: string; control: React.
 
 const day = (date: string) => formatDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function CheckInAndHistory({ measurements, today, bmiUpper }: { measurements: Measurement[]; today: string; bmiUpper: number }) {
+export function CheckInAndHistory({ measurements, today, bmiUpper, readOnly }: { measurements: Measurement[]; today: string; bmiUpper: number; readOnly: boolean }) {
   const blank = { date: today, heightCm: String(measurements[0]?.heightCm ?? ''), weightKg: '' };
   const { values, field, errorFor, submit, reset, form } = useForm(measurementSchema, blank);
   const saving = useAction();
@@ -83,6 +83,7 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
 
   return (
     <>
+      {!readOnly && (
       <section data-od-id="check-in" id="check-in" className="card space-y-3">
         <h2 className="card-title">Check-in</h2>
         <form
@@ -117,10 +118,11 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
           {saving.error && <p role="alert" className="error-text">{saving.error}</p>}
         </form>
       </section>
+      )}
 
       {measurements.length === 0 ? (
         <section data-od-id="history-empty" className="card">
-          <EmptyState title="No history yet">Each check-in you save is listed here, so you can see how your weight changes.</EmptyState>
+          <EmptyState title="No history yet">{readOnly ? 'Saved check-ins are listed here.' : 'Each check-in you save is listed here, so you can see how your weight changes.'}</EmptyState>
         </section>
       ) : (
         <section data-od-id="history" className="card">
@@ -133,7 +135,7 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
                   <span className="block font-medium">{day(m.date)}</span>
                   <span className="hint">{m.weightKg} kg · BMI {assessBmi(m.heightCm, m.weightKg, bmiUpper).bmi.toFixed(1)}</span>
                 </span>
-                <span className="flex flex-wrap gap-2">
+                {!readOnly && <span className="flex flex-wrap gap-2">
                   <button
                     className="btn"
                     aria-label={`Edit ${day(m.date)}`}
@@ -152,7 +154,7 @@ export function CheckInAndHistory({ measurements, today, bmiUpper }: { measureme
                   >
                     Delete
                   </button>
-                </span>
+                </span>}
               </li>
             ))}
           </ul>

@@ -1,30 +1,51 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createToken, passphraseMatches, SESSION_SECONDS, verifyToken } from '@/lib/token';
+import { createToken, roleForPassphrase, SESSION_SECONDS, verifyToken } from '@/lib/token';
 import { daySchema, measurementSchema, settingsSchema } from '@/lib/validation';
 
 beforeAll(() => {
   process.env.APP_PASSPHRASE = 'correct horse battery';
   process.env.SESSION_SECRET = 'x'.repeat(32);
+  process.env.PARTNER_PASSPHRASE = 'partner phrase';
 });
 
 describe('session token', () => {
   it('accepts its own token until it expires', () => {
-    const token = createToken(0);
-    expect(verifyToken(token, 1000)).toBe(true);
-    expect(verifyToken(token, SESSION_SECONDS * 1000 + 1)).toBe(false);
+    const token = createToken('owner', 0);
+    expect(verifyToken(token, 1000)).toBe('owner');
+    expect(verifyToken(token, SESSION_SECONDS * 1000 + 1)).toBe(null);
   });
   it('rejects missing, tampered and outdated tokens', () => {
     const token = createToken();
     const [expires, signature] = token.split('.');
-    expect(verifyToken(undefined)).toBe(false);
-    expect(verifyToken(`${Number(expires) + 1}.${signature}`)).toBe(false);
+    expect(verifyToken(undefined)).toBe(null);
+    expect(verifyToken(`${Number(expires) + 1}.${signature}`)).toBe(null);
     process.env.APP_PASSPHRASE = 'changed';
-    expect(verifyToken(token)).toBe(false);
+    expect(verifyToken(token)).toBe(null);
     process.env.APP_PASSPHRASE = 'correct horse battery';
   });
   it('checks the passphrase', () => {
-    expect(passphraseMatches('correct horse battery')).toBe(true);
-    expect(passphraseMatches('correct horse')).toBe(false);
+    expect(roleForPassphrase('correct horse battery')).toBe('owner');
+    expect(roleForPassphrase('correct horse')).toBe(null);
+  });
+});
+
+describe('partner access', () => {
+  it('has its own passphrase and can never pass as the owner', () => {
+    const token = createToken('partner');
+    expect(roleForPassphrase('partner phrase')).toBe('partner');
+    expect(verifyToken(token)).toBe('partner');
+    // Dropping the role from the token must not make it an owner token.
+    expect(verifyToken(token.replace('.partner', ''))).toBe(null);
+    expect(verifyToken(`${createToken()}.partner`)).toBe(null);
+  });
+  it('is off without a passphrase of its own', () => {
+    const token = createToken('partner');
+    for (const value of ['', 'correct horse battery']) {
+      process.env.PARTNER_PASSPHRASE = value;
+      expect(verifyToken(token)).toBe(null);
+      expect(roleForPassphrase(value)).not.toBe('partner');
+    }
+    process.env.PARTNER_PASSPHRASE = 'partner phrase';
   });
 });
 

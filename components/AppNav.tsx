@@ -12,7 +12,7 @@ const LINKS = [
 ];
 
 /** Bottom tab bar on phones, icon rail on tablets, sidebar on desktops. */
-export default function AppNav({ checkInDue }: { checkInDue: boolean }) {
+export default function AppNav({ checkInDue, requests }: { checkInDue: boolean; requests: number }) {
   const path = usePathname();
   return (
     <nav
@@ -36,9 +36,9 @@ export default function AppNav({ checkInDue }: { checkInDue: boolean }) {
                   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d={icon} />
                   </svg>
-                  {href === '/body' && checkInDue && (
+                  {((href === '/body' && checkInDue) || (href === '/' && requests > 0)) && (
                     <span className="absolute -right-1 -top-1 size-2.5 rounded-pill bg-danger">
-                      <span className="sr-only">Check-in due</span>
+                      <span className="sr-only">{href === '/body' ? 'Check-in due' : 'Update requested'}</span>
                     </span>
                   )}
                 </span>
